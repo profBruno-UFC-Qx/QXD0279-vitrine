@@ -96,39 +96,58 @@
   </main>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { anuncios, type Anuncio } from '@/data/anuncios'
 
-export default defineComponent({
-  name: 'DetalhesAnuncioView',
-  data() {
-    return { favorito: false, fotoSelecionada: 1, cep: '', erroCep: false, freteCalculado: false }
-  },
-  computed: {
-    anuncio(): Anuncio | undefined { return anuncios.find(item => item.id === Number(this.$route.params.id)) },
-    precoFormatado(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco) : '' },
-    parcelaFormatada(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco / 3) : '' },
-    pixFormatado(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco * 0.95) : '' },
-    anunciosRelacionados(): Anuncio[] { return anuncios.filter(item => item.id !== Number(this.$route.params.id)).slice(0, 4) }
-  },
-  watch: {
-    '$route.params.id'() { this.fotoSelecionada = 1; this.favorito = false }
-  },
-  methods: {
-    formatarMoeda(valor: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor) },
-    temaDoProduto(id: number) { return `tema-${(id % 4) + 1}` },
-    formatarCep() {
-      const numeros = this.cep.replace(/\D/g, '').slice(0, 8)
-      this.cep = numeros.length > 5 ? `${numeros.slice(0, 5)}-${numeros.slice(5)}` : numeros
-      this.erroCep = false; this.freteCalculado = false
-    },
-    calcularFrete() {
-      const valido = this.cep.replace(/\D/g, '').length === 8
-      this.erroCep = !valido; this.freteCalculado = valido
-    }
-  }
+const route = useRoute()
+
+const favorito = ref(false)
+const fotoSelecionada = ref(1)
+const cep = ref('')
+const erroCep = ref(false)
+const freteCalculado = ref(false)
+
+const anuncio = computed<Anuncio | undefined>(() => {
+  return anuncios.find(item => item.id === Number(route.params.id))
 })
+
+const precoFormatado = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco) : '')
+const parcelaFormatada = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco / 3) : '')
+const pixFormatado = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco * 0.95) : '')
+const anunciosRelacionados = computed<Anuncio[]>(() => {
+  return anuncios.filter(item => item.id !== Number(route.params.id)).slice(0, 4)
+})
+
+watch(
+  () => route.params.id,
+  () => {
+    fotoSelecionada.value = 1
+    favorito.value = false
+  }
+)
+
+function formatarMoeda(valor: number): string {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+}
+
+function temaDoProduto(id: number): string {
+  return `tema-${(id % 4) + 1}`
+}
+
+function formatarCep(): void {
+  const numeros = cep.value.replace(/\D/g, '').slice(0, 8)
+  cep.value = numeros.length > 5 ? `${numeros.slice(0, 5)}-${numeros.slice(5)}` : numeros
+  erroCep.value = false
+  freteCalculado.value = false
+}
+
+function calcularFrete(): void {
+  const valido = cep.value.replace(/\D/g, '').length === 8
+  erroCep.value = !valido
+  freteCalculado.value = valido
+}
 </script>
 
 <style scoped>

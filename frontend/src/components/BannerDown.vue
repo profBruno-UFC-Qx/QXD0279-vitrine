@@ -21,14 +21,6 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
-
-export default defineComponent({
-  name: 'BannerDown'
-})
-</script>
-
 <style scoped>
 .mainHeader {
   height: 380px;

@@ -10,14 +10,6 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
-
-export default defineComponent({
-  name: 'AppHomeHeader',
-});
-</script>
-
 <style scoped>
 /* Reseta margens para evitar surpresas se o seu app já não o fizer */
 .mainHeader,

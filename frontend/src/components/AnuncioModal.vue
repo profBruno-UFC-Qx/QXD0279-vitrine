@@ -41,26 +41,19 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, type PropType } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import type { Anuncio } from '@/data/anuncios'
 
-export default defineComponent({
-  name: "AnuncioModal",
-  props: {
-    anuncio: {
-      type: Object as PropType<Anuncio>,
-      required: true
-    }
-  },
-  computed: {
-    precoFormatado(): string {
-      return new Intl.NumberFormat("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-      }).format(this.anuncio.preco)
-    }
-  }
+const props = defineProps<{
+  anuncio: Anuncio
+}>()
+
+const precoFormatado = computed(() => {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  }).format(props.anuncio.preco)
 })
 </script>
 

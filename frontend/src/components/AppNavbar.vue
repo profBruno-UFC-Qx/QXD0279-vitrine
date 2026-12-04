@@ -47,28 +47,18 @@
   </nav>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
+<script setup lang="ts">
+import { ref } from 'vue'
 
-export default defineComponent({
-  name: "AppNavbar",
+const search = ref('')
 
-  data() {
-    return {
-      search: ""
-    };
-  },
-
-  methods: {
-    anunciarRoupa() {
+function anunciarRoupa(): void {
       console.log("Abrir tela de anúncio");
-    },
+}
 
-    abrirPerfil() {
+function abrirPerfil(): void {
       console.log("Abrir perfil");
-    }
-  }
-});
+}
 </script>
 
 <style scoped>

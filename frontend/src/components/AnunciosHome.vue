@@ -42,26 +42,15 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
-import AnuncioModal from './AnuncioModal.vue';
-import { anuncios } from '@/data/anuncios';
+<script setup lang="ts">
+import { ref } from 'vue'
+import AnuncioModal from './AnuncioModal.vue'
+import { anuncios } from '@/data/anuncios'
 
-export default defineComponent({
-  name: 'AnunciosHome',
-  components: {
-    AnuncioModal
-  },
-  data() {
-    return {
-      filtroCategoria: '',
-      filtroTamanho: '',
-      filtroPreco: '',
-      ordenarPor: '',
-      anuncios
-    }
-  }
-})
+const filtroCategoria = ref('')
+const filtroTamanho = ref('')
+const filtroPreco = ref('')
+const ordenarPor = ref('')
 </script>
 
 <style scoped>
