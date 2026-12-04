@@ -1,4 +1,17 @@
-export const anuncios = [
+export interface Anuncio {
+  id: number
+  nomeDoItem: string
+  descricao: string
+  endereco: string
+  preco: number
+  categoria: string
+  tamanho: string
+  condicao: string
+  cor: string
+  composicao: string
+}
+
+export const anuncios: Anuncio[] = [
   {
     id: 1,
     nomeDoItem: "Camiseta Básica Preta",

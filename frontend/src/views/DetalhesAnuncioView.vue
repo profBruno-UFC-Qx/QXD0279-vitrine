@@ -96,27 +96,28 @@
   </main>
 </template>
 
-<script>
-import { anuncios } from '@/data/anuncios'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { anuncios, type Anuncio } from '@/data/anuncios'
 
-export default {
+export default defineComponent({
   name: 'DetalhesAnuncioView',
   data() {
     return { favorito: false, fotoSelecionada: 1, cep: '', erroCep: false, freteCalculado: false }
   },
   computed: {
-    anuncio() { return anuncios.find(item => item.id === Number(this.$route.params.id)) },
-    precoFormatado() { return this.anuncio ? this.formatarMoeda(this.anuncio.preco) : '' },
-    parcelaFormatada() { return this.anuncio ? this.formatarMoeda(this.anuncio.preco / 3) : '' },
-    pixFormatado() { return this.anuncio ? this.formatarMoeda(this.anuncio.preco * 0.95) : '' },
-    anunciosRelacionados() { return anuncios.filter(item => item.id !== Number(this.$route.params.id)).slice(0, 4) }
+    anuncio(): Anuncio | undefined { return anuncios.find(item => item.id === Number(this.$route.params.id)) },
+    precoFormatado(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco) : '' },
+    parcelaFormatada(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco / 3) : '' },
+    pixFormatado(): string { return this.anuncio ? this.formatarMoeda(this.anuncio.preco * 0.95) : '' },
+    anunciosRelacionados(): Anuncio[] { return anuncios.filter(item => item.id !== Number(this.$route.params.id)).slice(0, 4) }
   },
   watch: {
     '$route.params.id'() { this.fotoSelecionada = 1; this.favorito = false }
   },
   methods: {
-    formatarMoeda(valor) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor) },
-    temaDoProduto(id) { return `tema-${(id % 4) + 1}` },
+    formatarMoeda(valor: number) { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor) },
+    temaDoProduto(id: number) { return `tema-${(id % 4) + 1}` },
     formatarCep() {
       const numeros = this.cep.replace(/\D/g, '').slice(0, 8)
       this.cep = numeros.length > 5 ? `${numeros.slice(0, 5)}-${numeros.slice(5)}` : numeros
@@ -127,7 +128,7 @@ export default {
       this.erroCep = !valido; this.freteCalculado = valido
     }
   }
-}
+})
 </script>
 
 <style scoped>

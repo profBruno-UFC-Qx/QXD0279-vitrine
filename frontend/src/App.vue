@@ -4,17 +4,18 @@
   <FooterBar />
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue';
 import AppNavbar from './components/AppNavbar.vue';
 import FooterBar from './components/FooterBar.vue';
 
-export default {
+export default defineComponent({
   name: 'App',
   components: {
     AppNavbar,
     FooterBar
   }
-}
+})
 </script>
 
 <style>

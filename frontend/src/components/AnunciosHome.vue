@@ -42,11 +42,12 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue';
 import AnuncioModal from './AnuncioModal.vue';
 import { anuncios } from '@/data/anuncios';
 
-export default {
+export default defineComponent({
   name: 'AnunciosHome',
   components: {
     AnuncioModal
@@ -60,7 +61,7 @@ export default {
       anuncios
     }
   }
-}
+})
 </script>
 
 <style scoped>
