@@ -31,7 +31,11 @@
         Anunciar roupa
       </button>
 
-      <button class="profile-button" @click="abrirPerfil">
+      <RouterLink
+        class="profile-button"
+        :to="{ name: 'login' }"
+        aria-label="Entrar na conta"
+      >
         <svg
           class="profile-icon"
           xmlns="http://www.w3.org/2000/svg"
@@ -40,7 +44,7 @@
           <circle cx="12" cy="8" r="3"></circle>
           <path d="M5 21c0-3.5 3-6 7-6s7 2.5 7 6"></path>
         </svg>
-      </button>
+      </RouterLink>
 
     </div>
 
@@ -56,9 +60,6 @@ function anunciarRoupa(): void {
       console.log("Abrir tela de anúncio");
 }
 
-function abrirPerfil(): void {
-      console.log("Abrir perfil");
-}
 </script>
 
 <style scoped>
@@ -190,6 +191,7 @@ function abrirPerfil(): void {
 /* Perfil */
 
 .profile-button {
+  display: grid;
   width: 32px;
   height: 32px;
 
@@ -201,6 +203,7 @@ function abrirPerfil(): void {
   cursor: pointer;
 
   flex-shrink: 0;
+  place-items: center;
 }
 
 .profile-icon {

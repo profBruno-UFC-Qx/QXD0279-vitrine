@@ -1,12 +1,17 @@
 <template>
-  <AppNavbar />
+  <AppNavbar v-if="!usaLayoutAutenticacao" />
   <RouterView class="conteudo-principal" />
-  <FooterBar />
+  <FooterBar v-if="!usaLayoutAutenticacao" />
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
 import FooterBar from './components/FooterBar.vue'
+
+const route = useRoute()
+const usaLayoutAutenticacao = computed(() => route.meta.layout === 'auth')
 </script>
 
 <style>
@@ -16,7 +21,6 @@ import FooterBar from './components/FooterBar.vue'
   -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
-  margin-top: 10px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;

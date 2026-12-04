@@ -1,6 +1,8 @@
 import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import DetalhesAnuncioView from '../views/DetalhesAnuncioView.vue'
+import LoginView from '../views/LoginView.vue'
+import CadastroView from '../views/CadastroView.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -12,6 +14,18 @@ const routes: RouteRecordRaw[] = [
     path: '/anuncio/:id',
     name: 'detalhes-anuncio',
     component: DetalhesAnuncioView
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: { layout: 'auth' }
+  },
+  {
+    path: '/cadastro',
+    name: 'cadastro',
+    component: CadastroView,
+    meta: { layout: 'auth' }
   }
 ]
 
