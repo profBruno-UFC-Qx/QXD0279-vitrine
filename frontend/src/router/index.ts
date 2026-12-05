@@ -42,6 +42,26 @@ const routes: RouteRecordRaw[] = [
     path: '/meus-pedidos/:id',
     name: 'detalhes-pedido',
     component: () => import('../views/DetalhesPedidoView.vue')
+  },
+  {
+    path: '/vendedor/pedidos',
+    name: 'vendedor-pedidos',
+    component: () => import('../views/VendedorPedidosView.vue')
+  },
+  {
+    path: '/vendedor/pedidos/:id',
+    name: 'vendedor-pedido-detalhes',
+    component: () => import('../views/VendedorPedidoDetalhesView.vue')
+  },
+  {
+    path: '/vendedor/produtos',
+    name: 'vendedor-produtos',
+    component: () => import('../views/VendedorProdutosView.vue')
+  },
+  {
+    path: '/vendedor/estoque',
+    name: 'vendedor-estoque',
+    component: () => import('../views/VendedorEstoqueView.vue')
   }
 ]
 

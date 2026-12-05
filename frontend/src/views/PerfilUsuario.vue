@@ -122,6 +122,7 @@
           :key="atalho"
           :class="papelAtual === 'ADMINISTRADOR' ? 'atalho' : ['botao', indice === 0 ? 'primario' : 'secundario']"
           type="button"
+          @click="executarAtalho(atalho)"
         >
           <span>{{ atalho }}</span><b v-if="papelAtual === 'ADMINISTRADOR'" aria-hidden="true">›</b>
         </button>
@@ -395,6 +396,16 @@ function exibirMensagem(texto: string, tipo: TipoMensagem): void {
 
 function sair(): void {
   router.push({ name: 'login' })
+}
+
+function executarAtalho(atalho: string): void {
+  const destinos: Record<string, string> = {
+    'Ver meus pedidos': 'meus-pedidos',
+    'Ver pedidos': 'vendedor-pedidos',
+    'Gerenciar estoque': 'vendedor-estoque'
+  }
+  const destino = destinos[atalho]
+  if (destino) router.push({ name: destino })
 }
 </script>
 

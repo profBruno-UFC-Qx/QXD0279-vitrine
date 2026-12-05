@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 defineProps<{
   quantidadeCarrinho: number
@@ -74,9 +75,10 @@ defineProps<{
 
 const emit = defineEmits(['abrir-carrinho'])
 const search = ref('')
+const router = useRouter()
 
 function anunciarRoupa(): void {
-      console.log("Abrir tela de anúncio");
+  router.push({ name: 'vendedor-produtos' })
 }
 
 </script>
