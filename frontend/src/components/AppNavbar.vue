@@ -31,6 +31,20 @@
         Anunciar roupa
       </button>
 
+      <button
+        class="cart-button"
+        type="button"
+        aria-label="Abrir carrinho de compras"
+        @click="emit('abrir-carrinho')"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="9" cy="20" r="1"></circle>
+          <circle cx="19" cy="20" r="1"></circle>
+          <path d="M3 4h2l2.5 11h11l2-7H6"></path>
+        </svg>
+        <span v-if="quantidadeCarrinho" class="cart-count">{{ quantidadeCarrinho }}</span>
+      </button>
+
       <RouterLink
         class="profile-button"
         :to="{ name: 'login' }"
@@ -54,6 +68,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+defineProps<{
+  quantidadeCarrinho: number
+}>()
+
+const emit = defineEmits(['abrir-carrinho'])
 const search = ref('')
 
 function anunciarRoupa(): void {
@@ -189,6 +208,52 @@ function anunciarRoupa(): void {
 }
 
 /* Perfil */
+
+.cart-button {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #374151;
+  cursor: pointer;
+}
+
+.cart-button:hover {
+  background: #eff4ff;
+}
+
+.cart-button svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.cart-count {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #212b3a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
 
 .profile-button {
   display: grid;

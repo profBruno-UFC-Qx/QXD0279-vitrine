@@ -1,17 +1,34 @@
 <template>
-  <AppNavbar v-if="!usaLayoutAutenticacao" />
+  <AppNavbar
+    v-if="!usaLayoutAutenticacao"
+    :quantidade-carrinho="quantidadeCarrinho"
+    @abrir-carrinho="carrinhoAberto = true"
+  />
   <RouterView class="conteudo-principal" />
   <FooterBar v-if="!usaLayoutAutenticacao" />
+  <CarrinhoLateral
+    v-if="!usaLayoutAutenticacao"
+    :aberto="carrinhoAberto"
+    @fechar="carrinhoAberto = false"
+    @atualizar-quantidade="quantidadeCarrinho = $event"
+  />
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppNavbar from './components/AppNavbar.vue'
 import FooterBar from './components/FooterBar.vue'
+import CarrinhoLateral from './components/CarrinhoLateral.vue'
 
 const route = useRoute()
+const carrinhoAberto = ref(false)
+const quantidadeCarrinho = ref(0)
 const usaLayoutAutenticacao = computed(() => route.meta.layout === 'auth')
+
+watch(() => route.fullPath, () => {
+  carrinhoAberto.value = false
+})
 </script>
 
 <style>
