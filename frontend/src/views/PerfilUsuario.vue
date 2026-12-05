@@ -345,40 +345,17 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
+import type { PapelUsuario, UsuarioAutenticado } from "@/types";
 
-type PapelUsuario = "CLIENTE" | "VENDEDOR" | "ADMINISTRADOR";
 type TipoMensagem = "sucesso" | "erro";
-
-interface UsuarioPerfil {
-  nome: string;
-  email: string;
-  papel: PapelUsuario;
-}
+type UsuarioPerfil = Pick<UsuarioAutenticado, "nome" | "email" | "papel">;
 
 interface Metrica {
   valor: string;
   rotulo: string;
 }
-
-const perfis: Record<PapelUsuario, UsuarioPerfil> = {
-  CLIENTE: {
-    nome: "Mariana Costa",
-    email: "mariana.costa@exemplo.com",
-    papel: "CLIENTE",
-  },
-  VENDEDOR: {
-    nome: "Rodrigo Vasconcelos",
-    email: "rodrigo.vintage@exemplo.com",
-    papel: "VENDEDOR",
-  },
-  ADMINISTRADOR: {
-    nome: "Ana Luísa Mendes",
-    email: "ana.admin@vitrine.com",
-    papel: "ADMINISTRADOR",
-  },
-};
 
 const rotulosPapel: Record<PapelUsuario, string> = {
   CLIENTE: "Cliente",
@@ -386,15 +363,17 @@ const rotulosPapel: Record<PapelUsuario, string> = {
   ADMINISTRADOR: "Administrador",
 };
 
-const route = useRoute();
 const router = useRouter();
 const sessionStore = useSessionStore();
-const papelAtual = computed<PapelUsuario>(() => {
-  const papel = String(route.query.papel ?? "cliente").toUpperCase();
-  return papel === "VENDEDOR" || papel === "ADMINISTRADOR" ? papel : "CLIENTE";
-});
+const papelAtual = computed<PapelUsuario>(() =>
+  sessionStore.papel === "VISITANTE" ? "CLIENTE" : sessionStore.papel
+);
 
-const usuario = ref<UsuarioPerfil>({ ...perfis[papelAtual.value] });
+const usuario = ref<UsuarioPerfil>({
+  nome: sessionStore.nome,
+  email: sessionStore.email,
+  papel: papelAtual.value,
+});
 const editandoPerfil = ref(false);
 const nomeEdicao = ref("");
 const emailEdicao = ref("");
@@ -521,11 +500,15 @@ const erroNovaSenha = computed(() => {
   return "";
 });
 
-watch(papelAtual, (papel) => {
-  usuario.value = { ...perfis[papel] };
-  editandoPerfil.value = false;
-  mensagem.value = "";
-});
+watch(
+  () => [sessionStore.nome, sessionStore.email, sessionStore.papel] as const,
+  ([nome, email, papel]) => {
+    if (papel === "VISITANTE") return;
+    usuario.value = { nome, email, papel };
+    editandoPerfil.value = false;
+    mensagem.value = "";
+  }
+);
 
 async function abrirEdicao(): Promise<void> {
   nomeEdicao.value = usuario.value.nome;
@@ -552,6 +535,7 @@ function salvarPerfil(): void {
       nome: nomeEdicao.value,
       email: emailEdicao.value,
     };
+    sessionStore.atualizarPerfil(nomeEdicao.value, emailEdicao.value);
     salvandoPerfil.value = false;
     editandoPerfil.value = false;
     exibirMensagem("Perfil atualizado com sucesso.", "sucesso");

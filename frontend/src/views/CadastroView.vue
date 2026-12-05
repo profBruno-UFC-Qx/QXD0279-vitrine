@@ -12,13 +12,20 @@
           <div>
             <span class="selo-moda">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4.9 7.5A8 8 0 0 1 18 5.1l1.5-.1-.1 4.2-4.1-.6 1.1-1.2A5.5 5.5 0 0 0 7.1 9" />
-                <path d="M19.1 16.5A8 8 0 0 1 6 18.9l-1.5.1.1-4.2 4.1.6-1.1 1.2a5.5 5.5 0 0 0 9.3-1.6" />
+                <path
+                  d="M4.9 7.5A8 8 0 0 1 18 5.1l1.5-.1-.1 4.2-4.1-.6 1.1-1.2A5.5 5.5 0 0 0 7.1 9"
+                />
+                <path
+                  d="M19.1 16.5A8 8 0 0 1 6 18.9l-1.5.1.1-4.2 4.1.6-1.1 1.2a5.5 5.5 0 0 0 9.3-1.6"
+                />
               </svg>
               Moda Circular
             </span>
             <h2>Peças curadas com história e autenticidade.</h2>
-            <p>Compre e acompanhe seus pedidos com segurança em uma comunidade dedicada à moda consciente.</p>
+            <p>
+              Compre e acompanhe seus pedidos com segurança em uma comunidade
+              dedicada à moda consciente.
+            </p>
           </div>
 
           <div class="cartao-protecao">
@@ -27,7 +34,9 @@
             <div class="conteudo-protecao">
               <span class="icone-protecao">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3 4.5 6v5.2c0 4.6 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.2 7.5-9.8V6L12 3Z" />
+                  <path
+                    d="M12 3 4.5 6v5.2c0 4.6 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.2 7.5-9.8V6L12 3Z"
+                  />
                   <path d="m8.8 12 2.1 2.1 4.5-4.5" />
                 </svg>
               </span>
@@ -60,7 +69,9 @@
 
           <form novalidate @submit.prevent="criarConta">
             <div class="grupo-campo">
-              <label for="nome-completo">Nome completo <span aria-hidden="true">*</span></label>
+              <label for="nome-completo"
+                >Nome completo <span aria-hidden="true">*</span></label
+              >
               <input
                 id="nome-completo"
                 v-model.trim="nomeCompleto"
@@ -78,7 +89,9 @@
             </div>
 
             <div class="grupo-campo">
-              <label for="email-cadastro">E-mail <span aria-hidden="true">*</span></label>
+              <label for="email-cadastro"
+                >E-mail <span aria-hidden="true">*</span></label
+              >
               <input
                 id="email-cadastro"
                 v-model.trim="email"
@@ -87,7 +100,9 @@
                 autocomplete="email"
                 placeholder="seuemail@exemplo.com"
                 :aria-invalid="Boolean(erroEmail)"
-                :aria-describedby="erroEmail ? 'cadastro-email-error' : undefined"
+                :aria-describedby="
+                  erroEmail ? 'cadastro-email-error' : undefined
+                "
                 @blur="emailTocado = true"
               />
               <p v-if="erroEmail" id="cadastro-email-error" class="erro-campo">
@@ -96,7 +111,9 @@
             </div>
 
             <div class="grupo-campo">
-              <label for="senha-cadastro">Senha <span aria-hidden="true">*</span></label>
+              <label for="senha-cadastro"
+                >Senha <span aria-hidden="true">*</span></label
+              >
               <div class="campo-senha">
                 <input
                   id="senha-cadastro"
@@ -115,12 +132,20 @@
                   :aria-label="exibirSenha ? 'Ocultar senha' : 'Mostrar senha'"
                   @click="exibirSenha = !exibirSenha"
                 >
-                  <svg v-if="!exibirSenha" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                  <svg
+                    v-if="!exibirSenha"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                    />
                     <circle cx="12" cy="12" r="2.7" />
                   </svg>
                   <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path
+                      d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                    />
                   </svg>
                 </button>
               </div>
@@ -131,13 +156,23 @@
                   <strong :class="classeForca">{{ rotuloForca }}</strong>
                 </div>
                 <div class="barras-forca" aria-hidden="true">
-                  <span v-for="barra in 3" :key="barra" :class="classeBarra(barra)"></span>
+                  <span
+                    v-for="barra in 3"
+                    :key="barra"
+                    :class="classeBarra(barra)"
+                  ></span>
                 </div>
               </div>
 
               <ul id="regras-senha" class="regras-senha">
-                <li v-for="regra in regrasSenha" :key="regra.texto" :class="{ atendida: regra.atendida }">
-                  <span aria-hidden="true">{{ regra.atendida ? '✓' : '○' }}</span>
+                <li
+                  v-for="regra in regrasSenha"
+                  :key="regra.texto"
+                  :class="{ atendida: regra.atendida }"
+                >
+                  <span aria-hidden="true">{{
+                    regra.atendida ? "✓" : "○"
+                  }}</span>
                   {{ regra.texto }}
                 </li>
               </ul>
@@ -147,7 +182,9 @@
             </div>
 
             <div class="grupo-campo">
-              <label for="confirmar-senha">Confirmar senha <span aria-hidden="true">*</span></label>
+              <label for="confirmar-senha"
+                >Confirmar senha <span aria-hidden="true">*</span></label
+              >
               <div class="campo-senha">
                 <input
                   id="confirmar-senha"
@@ -157,25 +194,43 @@
                   autocomplete="new-password"
                   placeholder="Digite a senha novamente"
                   :aria-invalid="Boolean(erroConfirmacao)"
-                  :aria-describedby="erroConfirmacao ? 'confirmacao-error' : undefined"
+                  :aria-describedby="
+                    erroConfirmacao ? 'confirmacao-error' : undefined
+                  "
                   @blur="confirmacaoTocada = true"
                 />
                 <button
                   class="alternar-senha"
                   type="button"
-                  :aria-label="exibirConfirmacao ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'"
+                  :aria-label="
+                    exibirConfirmacao
+                      ? 'Ocultar confirmação de senha'
+                      : 'Mostrar confirmação de senha'
+                  "
                   @click="exibirConfirmacao = !exibirConfirmacao"
                 >
-                  <svg v-if="!exibirConfirmacao" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                  <svg
+                    v-if="!exibirConfirmacao"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                    />
                     <circle cx="12" cy="12" r="2.7" />
                   </svg>
                   <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path
+                      d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                    />
                   </svg>
                 </button>
               </div>
-              <p v-if="erroConfirmacao" id="confirmacao-error" class="erro-campo">
+              <p
+                v-if="erroConfirmacao"
+                id="confirmacao-error"
+                class="erro-campo"
+              >
                 <span aria-hidden="true">ⓘ</span>{{ erroConfirmacao }}
               </p>
             </div>
@@ -184,8 +239,14 @@
               <label>
                 <input v-model="aceitouTermos" type="checkbox" name="terms" />
                 <span>
-                  Li e aceito os <a href="#" @click.prevent>Termos de uso</a> e a
-                  <a href="#" @click.prevent>Política de privacidade</a>.
+                  Li e aceito os
+                  <RouterLink :to="{ name: 'termos' }"
+                    >Termos de uso</RouterLink
+                  >
+                  e a
+                  <RouterLink :to="{ name: 'privacidade' }"
+                    >Política de privacidade</RouterLink
+                  >.
                   <span class="obrigatorio" aria-hidden="true">*</span>
                 </span>
               </label>
@@ -195,8 +256,12 @@
             </div>
 
             <button class="botao-cadastrar" type="submit" :disabled="enviando">
-              <span v-if="enviando" class="carregando" aria-hidden="true"></span>
-              {{ enviando ? 'Criando conta...' : 'Criar conta' }}
+              <span
+                v-if="enviando"
+                class="carregando"
+                aria-hidden="true"
+              ></span>
+              {{ enviando ? "Criando conta..." : "Criar conta" }}
             </button>
           </form>
 
@@ -215,8 +280,10 @@
           <span>© 2026 Vitrine. Todos os direitos reservados.</span>
         </div>
         <nav aria-label="Links legais">
-          <a href="#" @click.prevent>Termos de uso</a>
-          <a href="#" @click.prevent>Política de privacidade</a>
+          <RouterLink :to="{ name: 'termos' }">Termos de uso</RouterLink>
+          <RouterLink :to="{ name: 'privacidade' }"
+            >Política de privacidade</RouterLink
+          >
         </nav>
       </div>
     </footer>
@@ -224,127 +291,148 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref } from "vue";
 
-type NivelForca = 'vazia' | 'fraca' | 'media' | 'forte'
+type NivelForca = "vazia" | "fraca" | "media" | "forte";
 
-const nomeCompleto = ref('')
-const email = ref('')
-const senha = ref('')
-const confirmacaoSenha = ref('')
-const aceitouTermos = ref(false)
-const exibirSenha = ref(false)
-const exibirConfirmacao = ref(false)
-const nomeTocado = ref(false)
-const emailTocado = ref(false)
-const senhaTocada = ref(false)
-const confirmacaoTocada = ref(false)
-const formularioEnviado = ref(false)
-const enviando = ref(false)
-const cadastroConcluido = ref(false)
-const erroGeral = ref('')
+const nomeCompleto = ref("");
+const email = ref("");
+const senha = ref("");
+const confirmacaoSenha = ref("");
+const aceitouTermos = ref(false);
+const exibirSenha = ref(false);
+const exibirConfirmacao = ref(false);
+const nomeTocado = ref(false);
+const emailTocado = ref(false);
+const senhaTocada = ref(false);
+const confirmacaoTocada = ref(false);
+const formularioEnviado = ref(false);
+const enviando = ref(false);
+const cadastroConcluido = ref(false);
+const erroGeral = ref("");
 
 const validacoesSenha = computed(() => ({
   tamanho: senha.value.length >= 8,
   maiuscula: /[A-Z]/.test(senha.value),
   minuscula: /[a-z]/.test(senha.value),
-  numero: /[0-9]/.test(senha.value)
-}))
+  numero: /[0-9]/.test(senha.value),
+}));
 
 const regrasSenha = computed(() => [
-  { texto: 'Mínimo de 8 caracteres', atendida: validacoesSenha.value.tamanho },
-  { texto: 'Pelo menos uma letra maiúscula', atendida: validacoesSenha.value.maiuscula },
-  { texto: 'Pelo menos uma letra minúscula', atendida: validacoesSenha.value.minuscula },
-  { texto: 'Pelo menos um número', atendida: validacoesSenha.value.numero }
-])
+  { texto: "Mínimo de 8 caracteres", atendida: validacoesSenha.value.tamanho },
+  {
+    texto: "Pelo menos uma letra maiúscula",
+    atendida: validacoesSenha.value.maiuscula,
+  },
+  {
+    texto: "Pelo menos uma letra minúscula",
+    atendida: validacoesSenha.value.minuscula,
+  },
+  { texto: "Pelo menos um número", atendida: validacoesSenha.value.numero },
+]);
 
 const quantidadeRegrasAtendidas = computed(() => {
-  return Object.values(validacoesSenha.value).filter(Boolean).length
-})
+  return Object.values(validacoesSenha.value).filter(Boolean).length;
+});
 
 const nivelForca = computed<NivelForca>(() => {
-  if (!senha.value) return 'vazia'
-  if (quantidadeRegrasAtendidas.value <= 2) return 'fraca'
-  if (quantidadeRegrasAtendidas.value === 3) return 'media'
-  return 'forte'
-})
+  if (!senha.value) return "vazia";
+  if (quantidadeRegrasAtendidas.value <= 2) return "fraca";
+  if (quantidadeRegrasAtendidas.value === 3) return "media";
+  return "forte";
+});
 
-const rotuloForca = computed(() => ({
-  vazia: '—',
-  fraca: 'Fraca',
-  media: 'Média',
-  forte: 'Forte'
-})[nivelForca.value])
+const rotuloForca = computed(
+  () =>
+    ({
+      vazia: "—",
+      fraca: "Fraca",
+      media: "Média",
+      forte: "Forte",
+    }[nivelForca.value])
+);
 
-const classeForca = computed(() => `forca-${nivelForca.value}`)
-const senhaValida = computed(() => quantidadeRegrasAtendidas.value === 4)
-const emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
+const classeForca = computed(() => `forca-${nivelForca.value}`);
+const senhaValida = computed(() => quantidadeRegrasAtendidas.value === 4);
+const emailValido = computed(() =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)
+);
 
 const erroNome = computed(() => {
-  if (!nomeTocado.value && !formularioEnviado.value) return ''
-  if (!nomeCompleto.value) return 'Informe seu nome completo.'
-  if (nomeCompleto.value.length < 3) return 'O nome deve possuir pelo menos 3 caracteres.'
-  return ''
-})
+  if (!nomeTocado.value && !formularioEnviado.value) return "";
+  if (!nomeCompleto.value) return "Informe seu nome completo.";
+  if (nomeCompleto.value.length < 3)
+    return "O nome deve possuir pelo menos 3 caracteres.";
+  return "";
+});
 
 const erroEmail = computed(() => {
-  if (!emailTocado.value && !formularioEnviado.value) return ''
-  if (!email.value) return 'Informe seu e-mail.'
-  if (!emailValido.value) return 'Informe um endereço de e-mail válido.'
-  return ''
-})
+  if (!emailTocado.value && !formularioEnviado.value) return "";
+  if (!email.value) return "Informe seu e-mail.";
+  if (!emailValido.value) return "Informe um endereço de e-mail válido.";
+  return "";
+});
 
 const erroSenha = computed(() => {
-  if (!senhaTocada.value && !formularioEnviado.value) return ''
-  if (!senha.value) return 'Crie uma senha.'
-  if (!senhaValida.value) return 'A senha precisa atender a todas as regras.'
-  return ''
-})
+  if (!senhaTocada.value && !formularioEnviado.value) return "";
+  if (!senha.value) return "Crie uma senha.";
+  if (!senhaValida.value) return "A senha precisa atender a todas as regras.";
+  return "";
+});
 
 const erroConfirmacao = computed(() => {
-  if (!confirmacaoTocada.value && !formularioEnviado.value) return ''
-  if (!confirmacaoSenha.value) return 'Confirme sua senha.'
-  if (confirmacaoSenha.value !== senha.value) return 'As senhas não coincidem.'
-  return ''
-})
+  if (!confirmacaoTocada.value && !formularioEnviado.value) return "";
+  if (!confirmacaoSenha.value) return "Confirme sua senha.";
+  if (confirmacaoSenha.value !== senha.value) return "As senhas não coincidem.";
+  return "";
+});
 
 const erroTermos = computed(() => {
-  if (!formularioEnviado.value || aceitouTermos.value) return ''
-  return 'Você precisa aceitar os termos para continuar.'
-})
+  if (!formularioEnviado.value || aceitouTermos.value) return "";
+  return "Você precisa aceitar os termos para continuar.";
+});
 
 function classeBarra(indice: number): string {
-  const barrasAtivas = nivelForca.value === 'fraca'
-    ? 1
-    : nivelForca.value === 'media'
+  const barrasAtivas =
+    nivelForca.value === "fraca"
+      ? 1
+      : nivelForca.value === "media"
       ? 2
-      : nivelForca.value === 'forte'
-        ? 3
-        : 0
+      : nivelForca.value === "forte"
+      ? 3
+      : 0;
 
-  return indice <= barrasAtivas ? `ativa ${classeForca.value}` : ''
+  return indice <= barrasAtivas ? `ativa ${classeForca.value}` : "";
 }
 
 function criarConta(): void {
-  formularioEnviado.value = true
-  cadastroConcluido.value = false
-  erroGeral.value = ''
+  formularioEnviado.value = true;
+  cadastroConcluido.value = false;
+  erroGeral.value = "";
 
-  if (erroNome.value || erroEmail.value || erroSenha.value || erroConfirmacao.value || erroTermos.value) {
-    erroGeral.value = 'Verifique os campos destacados antes de continuar.'
-    return
+  if (
+    erroNome.value ||
+    erroEmail.value ||
+    erroSenha.value ||
+    erroConfirmacao.value ||
+    erroTermos.value
+  ) {
+    erroGeral.value = "Verifique os campos destacados antes de continuar.";
+    return;
   }
 
-  enviando.value = true
+  enviando.value = true;
   window.setTimeout(() => {
-    enviando.value = false
-    cadastroConcluido.value = true
-  }, 900)
+    enviando.value = false;
+    cadastroConcluido.value = true;
+  }, 900);
 }
 </script>
 
 <style scoped>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 .pagina-cadastro {
   --primaria: #212b3a;
@@ -370,11 +458,16 @@ function criarConta(): void {
 .rodape-cadastro {
   width: 100%;
   background: #fff;
-  border-color: rgba(197, 198, 204, .5);
+  border-color: rgba(197, 198, 204, 0.5);
 }
 
-.cabecalho-cadastro { border-bottom: 1px solid rgba(197, 198, 204, .5); }
-.rodape-cadastro { margin-top: auto; border-top: 1px solid rgba(197, 198, 204, .5); }
+.cabecalho-cadastro {
+  border-bottom: 1px solid rgba(197, 198, 204, 0.5);
+}
+.rodape-cadastro {
+  margin-top: auto;
+  border-top: 1px solid rgba(197, 198, 204, 0.5);
+}
 
 .limite-cabecalho,
 .limite-rodape {
@@ -382,7 +475,11 @@ function criarConta(): void {
   margin: 0 auto;
 }
 
-.limite-cabecalho { display: flex; height: 64px; align-items: center; }
+.limite-cabecalho {
+  display: flex;
+  height: 64px;
+  align-items: center;
+}
 
 .marca {
   padding: 4px;
@@ -390,11 +487,13 @@ function criarConta(): void {
   color: var(--primaria);
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
-.marca:hover { opacity: .78; }
+.marca:hover {
+  opacity: 0.78;
+}
 
 .marca:focus-visible,
 .pagina-cadastro button:focus-visible,
@@ -454,7 +553,10 @@ function criarConta(): void {
   stroke-linejoin: round;
 }
 
-.selo-moda svg { width: 16px; stroke-width: 1.8; }
+.selo-moda svg {
+  width: 16px;
+  stroke-width: 1.8;
+}
 
 .apresentacao-cadastro h2 {
   margin: 24px 0 0;
@@ -483,9 +585,25 @@ function criarConta(): void {
   background: #fff;
 }
 
-.circulo-decorativo { position: absolute; border-radius: 50%; background: var(--fundo-azul); opacity: .8; }
-.circulo-superior { top: -32px; right: -32px; width: 144px; height: 144px; }
-.circulo-inferior { bottom: -40px; left: -24px; width: 160px; height: 160px; background: var(--fundo-suave); }
+.circulo-decorativo {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--fundo-azul);
+  opacity: 0.8;
+}
+.circulo-superior {
+  top: -32px;
+  right: -32px;
+  width: 144px;
+  height: 144px;
+}
+.circulo-inferior {
+  bottom: -40px;
+  left: -24px;
+  width: 160px;
+  height: 160px;
+  background: var(--fundo-suave);
+}
 
 .conteudo-protecao {
   position: relative;
@@ -500,7 +618,10 @@ function criarConta(): void {
   text-align: center;
 }
 
-.conteudo-protecao strong { color: var(--primaria); font-size: 12px; }
+.conteudo-protecao strong {
+  color: var(--primaria);
+  font-size: 12px;
+}
 
 .icone-protecao {
   display: grid;
@@ -512,7 +633,10 @@ function criarConta(): void {
   color: var(--primaria);
 }
 
-.icone-protecao svg { width: 24px; stroke-width: 1.7; }
+.icone-protecao svg {
+  width: 24px;
+  stroke-width: 1.7;
+}
 
 .vantagem-cadastro {
   display: flex;
@@ -522,21 +646,36 @@ function criarConta(): void {
   font-size: 14px;
 }
 
-.vantagem-cadastro > span { color: var(--sucesso); font-weight: 800; }
+.vantagem-cadastro > span {
+  color: var(--sucesso);
+  font-weight: 800;
+}
 
 .card-cadastro {
   width: 100%;
   max-width: 448px;
   padding: 32px;
-  border: 1px solid rgba(197, 198, 204, .5);
+  border: 1px solid rgba(197, 198, 204, 0.5);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 4px 18px rgba(18, 28, 42, .05);
+  box-shadow: 0 4px 18px rgba(18, 28, 42, 0.05);
 }
 
-.introducao-cadastro { margin-bottom: 24px; }
-.introducao-cadastro h1 { margin: 0; font-size: 32px; line-height: 1.25; letter-spacing: -.01em; }
-.introducao-cadastro p { margin: 4px 0 0; color: var(--secundaria); font-size: 14px; line-height: 1.5; }
+.introducao-cadastro {
+  margin-bottom: 24px;
+}
+.introducao-cadastro h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.introducao-cadastro p {
+  margin: 4px 0 0;
+  color: var(--secundaria);
+  font-size: 14px;
+  line-height: 1.5;
+}
 
 .feedback {
   display: flex;
@@ -548,11 +687,31 @@ function criarConta(): void {
   font-size: 14px;
 }
 
-.feedback > span:first-child { display: grid; width: 20px; height: 20px; flex: 0 0 auto; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font-weight: 700; }
-.feedback.sucesso { border: 1px solid #bbf7d0; background: #f0fdf4; color: var(--sucesso); }
-.feedback.erro { background: #ffdad6; color: #93000a; }
+.feedback > span:first-child {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.feedback.sucesso {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: var(--sucesso);
+}
+.feedback.erro {
+  background: #ffdad6;
+  color: #93000a;
+}
 
-.card-cadastro form { display: flex; flex-direction: column; gap: 16px; }
+.card-cadastro form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 
 .grupo-campo > label {
   display: block;
@@ -562,7 +721,9 @@ function criarConta(): void {
 }
 
 .grupo-campo > label span,
-.obrigatorio { color: var(--erro); }
+.obrigatorio {
+  color: var(--erro);
+}
 
 .grupo-campo input:not([type="checkbox"]) {
   width: 100%;
@@ -573,14 +734,22 @@ function criarConta(): void {
   color: var(--texto);
   font: inherit;
   font-size: 16px;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.grupo-campo input::placeholder { color: rgba(88, 95, 108, .62); }
-.grupo-campo input[aria-invalid="true"] { border-color: var(--erro); }
+.grupo-campo input::placeholder {
+  color: rgba(88, 95, 108, 0.62);
+}
+.grupo-campo input[aria-invalid="true"] {
+  border-color: var(--erro);
+}
 
-.campo-senha { position: relative; }
-.campo-senha input { padding-right: 48px !important; }
+.campo-senha {
+  position: relative;
+}
+.campo-senha input {
+  padding-right: 48px !important;
+}
 
 .alternar-senha {
   position: absolute;
@@ -598,21 +767,58 @@ function criarConta(): void {
   cursor: pointer;
 }
 
-.alternar-senha:hover { color: var(--primaria); }
-.alternar-senha svg { width: 20px; stroke-width: 1.7; }
+.alternar-senha:hover {
+  color: var(--primaria);
+}
+.alternar-senha svg {
+  width: 20px;
+  stroke-width: 1.7;
+}
 
-.forca-senha { margin-top: 6px; }
-.rotulo-forca { display: flex; justify-content: space-between; color: var(--secundaria); font-size: 12px; font-weight: 600; }
-.forca-vazia { color: var(--secundaria); }
-.forca-fraca { color: var(--erro); }
-.forca-media { color: var(--primaria); }
-.forca-forte { color: var(--sucesso); }
+.forca-senha {
+  margin-top: 6px;
+}
+.rotulo-forca {
+  display: flex;
+  justify-content: space-between;
+  color: var(--secundaria);
+  font-size: 12px;
+  font-weight: 600;
+}
+.forca-vazia {
+  color: var(--secundaria);
+}
+.forca-fraca {
+  color: var(--erro);
+}
+.forca-media {
+  color: var(--primaria);
+}
+.forca-forte {
+  color: var(--sucesso);
+}
 
-.barras-forca { display: grid; height: 6px; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; }
-.barras-forca span { border-radius: 999px; background: var(--fundo-azul); transition: background .2s; }
-.barras-forca span.ativa.forca-fraca { background: var(--erro); }
-.barras-forca span.ativa.forca-media { background: var(--primaria); }
-.barras-forca span.ativa.forca-forte { background: var(--sucesso); }
+.barras-forca {
+  display: grid;
+  height: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.barras-forca span {
+  border-radius: 999px;
+  background: var(--fundo-azul);
+  transition: background 0.2s;
+}
+.barras-forca span.ativa.forca-fraca {
+  background: var(--erro);
+}
+.barras-forca span.ativa.forca-media {
+  background: var(--primaria);
+}
+.barras-forca span.ativa.forca-forte {
+  background: var(--sucesso);
+}
 
 .regras-senha {
   display: flex;
@@ -625,9 +831,20 @@ function criarConta(): void {
   list-style: none;
 }
 
-.regras-senha li { display: flex; align-items: center; gap: 6px; transition: color .2s; }
-.regras-senha li.atendida { color: var(--sucesso); }
-.regras-senha li span { width: 16px; font-weight: 700; text-align: center; }
+.regras-senha li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+}
+.regras-senha li.atendida {
+  color: var(--sucesso);
+}
+.regras-senha li span {
+  width: 16px;
+  font-weight: 700;
+  text-align: center;
+}
 
 .erro-campo {
   display: flex;
@@ -648,13 +865,25 @@ function criarConta(): void {
   line-height: 1.45;
 }
 
-.grupo-termos input { width: 16px; height: 16px; flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--primaria); }
+.grupo-termos input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: var(--primaria);
+}
 .grupo-termos a,
 .entrar-conta a,
-.rodape-cadastro a { color: var(--primaria); font-weight: 600; text-decoration: none; }
+.rodape-cadastro a {
+  color: var(--primaria);
+  font-weight: 600;
+  text-decoration: none;
+}
 .grupo-termos a:hover,
 .entrar-conta a:hover,
-.rodape-cadastro a:hover { text-decoration: underline; }
+.rodape-cadastro a:hover {
+  text-decoration: underline;
+}
 
 .botao-cadastrar {
   display: flex;
@@ -671,25 +900,41 @@ function criarConta(): void {
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  transition: background .2s, opacity .2s;
+  transition: background 0.2s, opacity 0.2s;
 }
 
-.botao-cadastrar:hover:not(:disabled) { background: var(--primaria-hover); }
-.botao-cadastrar:disabled { cursor: not-allowed; opacity: .6; }
+.botao-cadastrar:hover:not(:disabled) {
+  background: var(--primaria-hover);
+}
+.botao-cadastrar:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
 
 .carregando {
   width: 17px;
   height: 17px;
-  border: 2px solid rgba(255, 255, 255, .45);
+  border: 2px solid rgba(255, 255, 255, 0.45);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: girar .7s linear infinite;
+  animation: girar 0.7s linear infinite;
 }
 
-@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-.entrar-conta { margin: 24px 0 0; color: var(--secundaria); font-size: 14px; text-align: center; }
-.entrar-conta a { margin-left: 4px; }
+.entrar-conta {
+  margin: 24px 0 0;
+  color: var(--secundaria);
+  font-size: 14px;
+  text-align: center;
+}
+.entrar-conta a {
+  margin-left: 4px;
+}
 
 .limite-rodape {
   display: flex;
@@ -701,28 +946,61 @@ function criarConta(): void {
 }
 
 .copyright-cadastro,
-.limite-rodape nav { display: flex; align-items: center; gap: 12px; }
-.copyright-cadastro strong { font-size: 20px; }
+.limite-rodape nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.copyright-cadastro strong {
+  font-size: 20px;
+}
 .copyright-cadastro span,
-.limite-rodape nav { color: var(--secundaria); font-size: 14px; }
-.limite-rodape nav { gap: 24px; }
+.limite-rodape nav {
+  color: var(--secundaria);
+  font-size: 14px;
+}
+.limite-rodape nav {
+  gap: 24px;
+}
 
 @media (max-width: 900px) {
-  .estrutura-cadastro { max-width: 520px; }
-  .apresentacao-cadastro { display: none; }
-  .card-cadastro { max-width: 520px; }
+  .estrutura-cadastro {
+    max-width: 520px;
+  }
+  .apresentacao-cadastro {
+    display: none;
+  }
+  .card-cadastro {
+    max-width: 520px;
+  }
 }
 
 @media (max-width: 620px) {
   .limite-cabecalho,
-  .limite-rodape { width: calc(100% - 32px); }
+  .limite-rodape {
+    width: calc(100% - 32px);
+  }
 
-  .conteudo-cadastro { align-items: flex-start; padding: 24px 16px; }
-  .card-cadastro { padding: 24px; border-radius: 10px; }
-  .introducao-cadastro h1 { font-size: 28px; }
+  .conteudo-cadastro {
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+  .card-cadastro {
+    padding: 24px;
+    border-radius: 10px;
+  }
+  .introducao-cadastro h1 {
+    font-size: 28px;
+  }
 
   .limite-rodape,
-  .copyright-cadastro { flex-direction: column; align-items: center; text-align: center; }
-  .limite-rodape nav { gap: 16px; }
+  .copyright-cadastro {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .limite-rodape nav {
+    gap: 16px;
+  }
 }
 </style>

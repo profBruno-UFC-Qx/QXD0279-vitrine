@@ -133,8 +133,8 @@
                 <input v-model="lembrar" type="checkbox" name="remember" />
                 <span>Lembrar de mim</span>
               </label>
-              <a href="#" @click.prevent="informarRecuperacao"
-                >Esqueci minha senha</a
+              <RouterLink :to="{ name: 'recuperar-senha' }"
+                >Esqueci minha senha</RouterLink
               >
             </div>
 
@@ -163,8 +163,10 @@
           <span>© 2026 Vitrine. Todos os direitos reservados.</span>
         </div>
         <nav aria-label="Links legais">
-          <a href="#" @click.prevent>Termos de uso</a>
-          <a href="#" @click.prevent>Política de privacidade</a>
+          <RouterLink :to="{ name: 'termos' }">Termos de uso</RouterLink>
+          <RouterLink :to="{ name: 'privacidade' }"
+            >Política de privacidade</RouterLink
+          >
         </nav>
       </div>
     </footer>
@@ -173,7 +175,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
 
 const email = ref("");
@@ -185,8 +187,13 @@ const senhaTocada = ref(false);
 const formularioEnviado = ref(false);
 const enviando = ref(false);
 const erroGeral = ref("");
+const route = useRoute();
 const router = useRouter();
 const sessionStore = useSessionStore();
+
+if (route.query.motivo === "expirada") {
+  erroGeral.value = "Sua sessão expirou. Entre novamente para continuar.";
+}
 
 const emailValido = computed(() =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)
@@ -214,14 +221,14 @@ function entrar(): void {
   window.setTimeout(() => {
     enviando.value = false;
     const papel = sessionStore.entrar(email.value);
-    if (papel === "ADMINISTRADOR") router.push({ name: "admin-dashboard" });
+    const redirecionamento =
+      typeof route.query.redirect === "string" ? route.query.redirect : "";
+    if (redirecionamento.startsWith("/")) router.push(redirecionamento);
+    else if (papel === "ADMINISTRADOR")
+      router.push({ name: "admin-dashboard" });
     else if (papel === "VENDEDOR") router.push({ name: "vendedor-pedidos" });
     else router.push({ name: "home" });
   }, 800);
-}
-
-function informarRecuperacao(): void {
-  erroGeral.value = "A recuperação de senha será disponibilizada em breve.";
 }
 </script>
 

@@ -80,8 +80,7 @@
                   >Meus produtos</RouterLink
                 ><RouterLink :to="{ name: 'vendedor-estoque' }"
                   >Estoque</RouterLink
-                ><RouterLink
-                  :to="{ name: 'perfil', query: { papel: 'vendedor' } }"
+                ><RouterLink :to="{ name: 'perfil' }"
                   >Meu perfil</RouterLink
                 ></template
               >
@@ -96,8 +95,7 @@
                   >Categorias</RouterLink
                 ><RouterLink :to="{ name: 'admin-estoque' }">Estoque</RouterLink
                 ><RouterLink :to="{ name: 'admin-pedidos' }">Pedidos</RouterLink
-                ><RouterLink
-                  :to="{ name: 'perfil', query: { papel: 'administrador' } }"
+                ><RouterLink :to="{ name: 'perfil' }"
                   >Meu perfil</RouterLink
                 ></template
               >

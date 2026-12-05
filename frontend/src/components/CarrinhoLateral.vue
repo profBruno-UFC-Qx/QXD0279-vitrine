@@ -57,27 +57,23 @@
           </article>
         </div>
 
-        <div v-else-if="erroCarregamento" class="estado-central">
-          <span class="icone-estado erro" aria-hidden="true">!</span>
-          <h3>Não foi possível carregar seu carrinho</h3>
-          <p>
-            Ocorreu um problema ao buscar os itens. Verifique sua conexão e
-            tente novamente.
-          </p>
+        <EstadoConteudo
+          v-else-if="erroCarregamento"
+          tipo="erro"
+          titulo="Não foi possível carregar seu carrinho"
+          descricao="Ocorreu um problema ao buscar os itens. Verifique sua conexão e tente novamente."
+        >
           <button class="botao primario" type="button" @click="tentarNovamente">
             Tentar novamente
           </button>
-        </div>
+        </EstadoConteudo>
 
-        <div v-else-if="!itens.length" class="estado-central">
-          <span class="icone-estado" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 8h12l1 12H5L6 8Z"></path>
-              <path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
-            </svg>
-          </span>
-          <h3>Seu carrinho está vazio</h3>
-          <p>Encontre peças especiais e adicione seus produtos favoritos.</p>
+        <EstadoConteudo
+          v-else-if="!itens.length"
+          tipo="vazio"
+          titulo="Seu carrinho está vazio"
+          descricao="Encontre peças especiais e adicione seus produtos favoritos."
+        >
           <button
             class="botao primario"
             type="button"
@@ -85,7 +81,7 @@
           >
             Ver produtos
           </button>
-        </div>
+        </EstadoConteudo>
 
         <template v-else>
           <div class="lista-carrinho">
@@ -223,6 +219,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useRouter } from "vue-router";
 import { useCartStore, type ItemCarrinho } from "@/stores/cart";
+import EstadoConteudo from "@/components/EstadoConteudo.vue";
 
 interface ItemRemovido {
   item: ItemCarrinho;

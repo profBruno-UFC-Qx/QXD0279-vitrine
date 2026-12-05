@@ -1,111 +1,198 @@
-import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import {
+  createRouter,
+  createWebHashHistory,
+  type RouteRecordRaw,
+} from "vue-router";
+import { pinia } from "@/stores";
+import { useSessionStore } from "@/stores/session";
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/',
-    name: 'home',
-    component: () => import('../views/HomeView.vue')
+    path: "/",
+    name: "home",
+    component: () => import("../views/HomeView.vue"),
   },
   {
-    path: '/anuncio/:id',
-    name: 'detalhes-anuncio',
-    component: () => import('../views/DetalhesAnuncioView.vue')
+    path: "/anuncio/:id",
+    name: "detalhes-anuncio",
+    component: () => import("../views/DetalhesAnuncioView.vue"),
   },
   {
-    path: '/login',
-    name: 'login',
-    component: () => import('../views/LoginView.vue'),
-    meta: { layout: 'auth' }
+    path: "/login",
+    name: "login",
+    component: () => import("../views/LoginView.vue"),
+    meta: { layout: "auth" },
   },
   {
-    path: '/cadastro',
-    name: 'cadastro',
-    component: () => import('../views/CadastroView.vue'),
-    meta: { layout: 'auth' }
+    path: "/cadastro",
+    name: "cadastro",
+    component: () => import("../views/CadastroView.vue"),
+    meta: { layout: "auth" },
   },
   {
-    path: '/perfil',
-    name: 'perfil',
-    component: () => import('../views/PerfilUsuario.vue')
+    path: "/recuperar-senha",
+    name: "recuperar-senha",
+    component: () => import("../views/RecuperarSenhaView.vue"),
+    meta: { layout: "auth" },
   },
   {
-    path: '/checkout',
-    name: 'checkout',
-    component: () => import('../views/CheckoutView.vue')
+    path: "/sobre",
+    name: "sobre",
+    component: () => import("../views/InstitucionalView.vue"),
+    props: { tipo: "sobre" },
   },
   {
-    path: '/meus-pedidos',
-    name: 'meus-pedidos',
-    component: () => import('../views/MeusPedidosView.vue')
+    path: "/contato",
+    name: "contato",
+    component: () => import("../views/InstitucionalView.vue"),
+    props: { tipo: "contato" },
   },
   {
-    path: '/meus-pedidos/:id',
-    name: 'detalhes-pedido',
-    component: () => import('../views/DetalhesPedidoView.vue')
+    path: "/termos",
+    name: "termos",
+    component: () => import("../views/InstitucionalView.vue"),
+    props: { tipo: "termos" },
   },
   {
-    path: '/vendedor/pedidos',
-    name: 'vendedor-pedidos',
-    component: () => import('../views/VendedorPedidosView.vue')
+    path: "/privacidade",
+    name: "privacidade",
+    component: () => import("../views/InstitucionalView.vue"),
+    props: { tipo: "privacidade" },
   },
   {
-    path: '/vendedor/pedidos/:id',
-    name: 'vendedor-pedido-detalhes',
-    component: () => import('../views/VendedorPedidoDetalhesView.vue')
+    path: "/acesso-negado",
+    name: "acesso-negado",
+    component: () => import("../views/AcessoNegadoView.vue"),
   },
   {
-    path: '/vendedor/produtos',
-    name: 'vendedor-produtos',
-    component: () => import('../views/VendedorProdutosView.vue')
+    path: "/perfil",
+    name: "perfil",
+    component: () => import("../views/PerfilUsuario.vue"),
+    meta: {
+      requiresAuth: true,
+      papeis: ["CLIENTE", "VENDEDOR", "ADMINISTRADOR"],
+    },
   },
   {
-    path: '/vendedor/estoque',
-    name: 'vendedor-estoque',
-    component: () => import('../views/VendedorEstoqueView.vue')
+    path: "/checkout",
+    name: "checkout",
+    component: () => import("../views/CheckoutView.vue"),
+    meta: { requiresAuth: true, papeis: ["CLIENTE"] },
   },
   {
-    path: '/admin',
-    name: 'admin-dashboard',
-    component: () => import('../views/AdminDashboardView.vue')
+    path: "/meus-pedidos",
+    name: "meus-pedidos",
+    component: () => import("../views/MeusPedidosView.vue"),
+    meta: { requiresAuth: true, papeis: ["CLIENTE"] },
   },
   {
-    path: '/admin/usuarios',
-    name: 'admin-usuarios',
-    component: () => import('../views/AdminUsuariosView.vue')
+    path: "/meus-pedidos/:id",
+    name: "detalhes-pedido",
+    component: () => import("../views/DetalhesPedidoView.vue"),
+    meta: { requiresAuth: true, papeis: ["CLIENTE"] },
   },
   {
-    path: '/admin/produtos',
-    name: 'admin-produtos',
-    component: () => import('../views/AdminProdutosView.vue')
+    path: "/vendedor/pedidos",
+    name: "vendedor-pedidos",
+    component: () => import("../views/VendedorPedidosView.vue"),
+    meta: { requiresAuth: true, papeis: ["VENDEDOR"] },
   },
   {
-    path: '/admin/categorias',
-    name: 'admin-categorias',
-    component: () => import('../views/AdminCategoriasView.vue')
+    path: "/vendedor/pedidos/:id",
+    name: "vendedor-pedido-detalhes",
+    component: () => import("../views/VendedorPedidoDetalhesView.vue"),
+    meta: { requiresAuth: true, papeis: ["VENDEDOR"] },
   },
   {
-    path: '/admin/estoque',
-    name: 'admin-estoque',
-    component: () => import('../views/AdminEstoqueView.vue')
+    path: "/vendedor/produtos",
+    name: "vendedor-produtos",
+    component: () => import("../views/VendedorProdutosView.vue"),
+    meta: { requiresAuth: true, papeis: ["VENDEDOR"] },
   },
   {
-    path: '/admin/pedidos',
-    name: 'admin-pedidos',
-    component: () => import('../views/AdminPedidosView.vue')
+    path: "/vendedor/estoque",
+    name: "vendedor-estoque",
+    component: () => import("../views/VendedorEstoqueView.vue"),
+    meta: { requiresAuth: true, papeis: ["VENDEDOR"] },
   },
   {
-    path: '/admin/pedidos/:id',
-    name: 'admin-pedido-detalhes',
-    component: () => import('../views/AdminPedidoDetalhesView.vue')
-  }
-]
+    path: "/admin",
+    name: "admin-dashboard",
+    component: () => import("../views/AdminDashboardView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/usuarios",
+    name: "admin-usuarios",
+    component: () => import("../views/AdminUsuariosView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/produtos",
+    name: "admin-produtos",
+    component: () => import("../views/AdminProdutosView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/categorias",
+    name: "admin-categorias",
+    component: () => import("../views/AdminCategoriasView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/estoque",
+    name: "admin-estoque",
+    component: () => import("../views/AdminEstoqueView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/pedidos",
+    name: "admin-pedidos",
+    component: () => import("../views/AdminPedidosView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+  {
+    path: "/admin/pedidos/:id",
+    name: "admin-pedido-detalhes",
+    component: () => import("../views/AdminPedidoDetalhesView.vue"),
+    meta: { requiresAuth: true, papeis: ["ADMINISTRADOR"] },
+  },
+];
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
   scrollBehavior() {
-    return { top: 0 }
-  }
-})
+    return { top: 0 };
+  },
+});
 
-export default router
+router.beforeEach((to) => {
+  const sessionStore = useSessionStore(pinia);
+
+  if (sessionStore.autenticado && !sessionStore.validarSessao()) {
+    return {
+      name: "login",
+      query: { motivo: "expirada", redirect: to.fullPath },
+    };
+  }
+
+  if (to.meta.requiresAuth && !sessionStore.autenticado) {
+    return {
+      name: "login",
+      query: {
+        redirect: to.fullPath,
+        ...(sessionStore.sessaoExpirada ? { motivo: "expirada" } : {}),
+      },
+    };
+  }
+
+  if (to.meta.papeis && !to.meta.papeis.includes(sessionStore.papel)) {
+    return {
+      name: "acesso-negado",
+      query: { origem: to.fullPath },
+    };
+  }
+});
+
+export default router;

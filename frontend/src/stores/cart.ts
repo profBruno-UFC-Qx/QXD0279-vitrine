@@ -1,17 +1,9 @@
 import { defineStore } from "pinia";
+import type { ItemCarrinho } from "@/types";
 
-export interface ItemCarrinho {
-  id: number;
-  nome: string;
-  categoria: string;
-  tamanho: string;
-  cor: string;
-  preco: number;
-  quantidade: number;
-  estoque: number;
-  disponivel: boolean;
-  tema: number;
-}
+export type { ItemCarrinho } from "@/types";
+
+const CHAVE_CARRINHO = "vitrine-carrinho";
 
 const itensIniciais: ItemCarrinho[] = [
   {
@@ -52,9 +44,23 @@ const itensIniciais: ItemCarrinho[] = [
   },
 ];
 
+function carregarItens(): ItemCarrinho[] {
+  const salvo = window.localStorage.getItem(CHAVE_CARRINHO);
+  if (!salvo) return itensIniciais.map((item) => ({ ...item }));
+  try {
+    const itens = JSON.parse(salvo) as ItemCarrinho[];
+    return Array.isArray(itens)
+      ? itens
+      : itensIniciais.map((item) => ({ ...item }));
+  } catch {
+    window.localStorage.removeItem(CHAVE_CARRINHO);
+    return itensIniciais.map((item) => ({ ...item }));
+  }
+}
+
 export const useCartStore = defineStore("cart", {
   state: () => ({
-    itens: itensIniciais.map((item) => ({ ...item })) as ItemCarrinho[],
+    itens: carregarItens(),
   }),
 
   getters: {
@@ -81,6 +87,7 @@ export const useCartStore = defineStore("cart", {
         item.estoque,
         Math.max(1, item.quantidade + alteracao)
       );
+      this.persistir();
     },
 
     removerItem(id: number): { item: ItemCarrinho; indice: number } | null {
@@ -88,15 +95,22 @@ export const useCartStore = defineStore("cart", {
       if (indice < 0) return null;
       const removido = { item: { ...this.itens[indice] }, indice };
       this.itens.splice(indice, 1);
+      this.persistir();
       return removido;
     },
 
     restaurarItem(item: ItemCarrinho, indice: number): void {
       this.itens.splice(indice, 0, item);
+      this.persistir();
     },
 
     limpar(): void {
       this.itens = [];
+      this.persistir();
+    },
+
+    persistir(): void {
+      window.localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(this.itens));
     },
   },
 });

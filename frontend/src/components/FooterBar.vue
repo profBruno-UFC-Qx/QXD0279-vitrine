@@ -1,25 +1,24 @@
 <template>
   <footer class="footer">
-
     <!-- Logo -->
-    <div class="logo">
-      Vitrine
-    </div>
+    <div class="logo">Vitrine</div>
 
     <!-- Links -->
     <nav class="footer-links">
-      <a href="#">About</a>
-      <a href="#">Contact</a>
-      <a href="#">Terms</a>
-      <a href="#">Privacy</a>
-      <a href="#">GitHub</a>
+      <RouterLink :to="{ name: 'sobre' }">Sobre</RouterLink>
+      <RouterLink :to="{ name: 'contato' }">Contato</RouterLink>
+      <RouterLink :to="{ name: 'termos' }">Termos</RouterLink>
+      <RouterLink :to="{ name: 'privacidade' }">Privacidade</RouterLink>
+      <a
+        href="https://github.com/profBruno-UFC-Qx/QXD0279-vitrine"
+        target="_blank"
+        rel="noopener noreferrer"
+        >GitHub</a
+      >
     </nav>
 
     <!-- Copyright -->
-    <div class="copyright">
-      © 2026 Vitrine. All rights reserved.
-    </div>
-
+    <div class="copyright">© 2026 Vitrine. All rights reserved.</div>
   </footer>
 </template>
 
