@@ -402,7 +402,11 @@ function executarAtalho(atalho: string): void {
   const destinos: Record<string, string> = {
     'Ver meus pedidos': 'meus-pedidos',
     'Ver pedidos': 'vendedor-pedidos',
-    'Gerenciar estoque': 'vendedor-estoque'
+    'Gerenciar estoque': 'vendedor-estoque',
+    'Gerenciar usuários': 'admin-usuarios',
+    'Gerenciar produtos': 'admin-produtos',
+    'Gerenciar categorias': 'admin-categorias',
+    'Gerenciar pedidos': 'admin-pedidos'
   }
   const destino = destinos[atalho]
   if (destino) router.push({ name: destino })

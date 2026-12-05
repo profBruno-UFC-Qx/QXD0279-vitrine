@@ -62,6 +62,41 @@ const routes: RouteRecordRaw[] = [
     path: '/vendedor/estoque',
     name: 'vendedor-estoque',
     component: () => import('../views/VendedorEstoqueView.vue')
+  },
+  {
+    path: '/admin',
+    name: 'admin-dashboard',
+    component: () => import('../views/AdminDashboardView.vue')
+  },
+  {
+    path: '/admin/usuarios',
+    name: 'admin-usuarios',
+    component: () => import('../views/AdminUsuariosView.vue')
+  },
+  {
+    path: '/admin/produtos',
+    name: 'admin-produtos',
+    component: () => import('../views/AdminProdutosView.vue')
+  },
+  {
+    path: '/admin/categorias',
+    name: 'admin-categorias',
+    component: () => import('../views/AdminCategoriasView.vue')
+  },
+  {
+    path: '/admin/estoque',
+    name: 'admin-estoque',
+    component: () => import('../views/AdminEstoqueView.vue')
+  },
+  {
+    path: '/admin/pedidos',
+    name: 'admin-pedidos',
+    component: () => import('../views/AdminPedidosView.vue')
+  },
+  {
+    path: '/admin/pedidos/:id',
+    name: 'admin-pedido-detalhes',
+    component: () => import('../views/AdminPedidoDetalhesView.vue')
   }
 ]
 
