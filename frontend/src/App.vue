@@ -5,9 +5,9 @@
     @abrir-carrinho="carrinhoAberto = true"
   />
   <RouterView class="conteudo-principal" />
-  <FooterBar v-if="!usaLayoutAutenticacao" />
+  <FooterBar v-if="!usaLayoutAutenticacao && !usaLayoutPainel" />
   <CarrinhoLateral
-    v-if="!usaLayoutAutenticacao"
+    v-if="!usaLayoutAutenticacao && !usaLayoutPainel"
     :aberto="carrinhoAberto"
     @fechar="carrinhoAberto = false"
     @atualizar-quantidade="quantidadeCarrinho = $event"
@@ -25,6 +25,7 @@ const route = useRoute()
 const carrinhoAberto = ref(false)
 const quantidadeCarrinho = ref(0)
 const usaLayoutAutenticacao = computed(() => route.meta.layout === 'auth')
+const usaLayoutPainel = computed(() => route.path.startsWith('/admin') || route.path.startsWith('/vendedor'))
 
 watch(() => route.fullPath, () => {
   carrinhoAberto.value = false

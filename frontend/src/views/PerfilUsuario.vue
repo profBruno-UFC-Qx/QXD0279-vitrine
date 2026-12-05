@@ -205,6 +205,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { sairDaSessao } from '@/stores/session'
 
 type PapelUsuario = 'CLIENTE' | 'VENDEDOR' | 'ADMINISTRADOR'
 type TipoMensagem = 'sucesso' | 'erro'
@@ -395,6 +396,7 @@ function exibirMensagem(texto: string, tipo: TipoMensagem): void {
 }
 
 function sair(): void {
+  sairDaSessao()
   router.push({ name: 'login' })
 }
 

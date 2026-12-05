@@ -143,6 +143,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { entrarNaSessao } from '@/stores/session'
 
 const email = ref('')
 const senha = ref('')
@@ -153,6 +155,7 @@ const senhaTocada = ref(false)
 const formularioEnviado = ref(false)
 const enviando = ref(false)
 const erroGeral = ref('')
+const router = useRouter()
 
 const emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
 
@@ -177,6 +180,10 @@ function entrar(): void {
   enviando.value = true
   window.setTimeout(() => {
     enviando.value = false
+    const papel = entrarNaSessao(email.value)
+    if (papel === 'ADMINISTRADOR') router.push({ name: 'admin-dashboard' })
+    else if (papel === 'VENDEDOR') router.push({ name: 'vendedor-pedidos' })
+    else router.push({ name: 'home' })
   }, 800)
 }
 
