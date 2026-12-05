@@ -1,6 +1,5 @@
 <template>
   <main class="pagina-vendedor">
-    <VendedorNav />
     <template v-if="pedido">
       <nav class="breadcrumb"><RouterLink :to="{ name: 'vendedor-pedidos' }">Pedidos</RouterLink><span>/</span><strong>#{{ pedido.id }}</strong></nav>
       <header class="cabecalho">
@@ -37,7 +36,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import VendedorNav from '@/components/VendedorNav.vue'
 import { pedidosVendedor, rotulosStatusVenda, subtotalPedido, totalPedido, type StatusPedidoVendedor } from '@/data/vendedor'
 
 const route=useRoute()

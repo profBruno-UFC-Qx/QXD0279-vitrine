@@ -1,6 +1,5 @@
 <template>
   <main class="pagina-vendedor">
-    <VendedorNav />
     <header class="cabecalho"><div><span class="sobrelinha">Catálogo</span><h1>Meus produtos</h1><p>Consulte os anúncios vinculados à sua loja e acompanhe o desempenho.</p></div><button class="botao primario" @click="abrirNovo">+ Cadastrar produto</button></header>
 
     <section class="resumo"><article><small>Produtos cadastrados</small><strong>{{ produtosVendedor.length }}</strong></article><article><small>Anúncios ativos</small><strong>{{ ativos }}</strong></article><article><small>Sem estoque</small><strong>{{ semEstoque }}</strong></article><article><small>Unidades vendidas</small><strong>{{ vendas }}</strong></article></section>
@@ -22,7 +21,6 @@
 
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import VendedorNav from '@/components/VendedorNav.vue'
 import { produtosVendedor, type ProdutoVendedor } from '@/data/vendedor'
 
 const busca=ref(''),categoria=ref('TODAS'),situacao=ref('TODAS'),menuAberto=ref<number|null>(null),modalAberto=ref(false),produtoEditado=ref<ProdutoVendedor|null>(null),toast=ref('')

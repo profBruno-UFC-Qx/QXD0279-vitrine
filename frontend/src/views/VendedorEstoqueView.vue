@@ -1,6 +1,5 @@
 <template>
   <main class="pagina-vendedor">
-    <VendedorNav />
     <header class="cabecalho"><div><span class="sobrelinha">Operação</span><h1>Controle de estoque</h1><p>Atualize quantidades e identifique produtos que precisam de reposição.</p></div><button class="botao primario" :disabled="!alteracoes.length" @click="salvarTudo">{{ salvando?'Salvando...':`Salvar alterações${alteracoes.length?` (${alteracoes.length})`:''}` }}</button></header>
 
     <section class="alerta"><div><span>!</span><div><strong>{{ produtosCriticos.length }} produtos precisam de atenção</strong><p>Existem produtos sem estoque ou abaixo do limite definido.</p></div></div><button @click="mostrarCriticos">Ver produtos críticos</button></section>
@@ -16,7 +15,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import VendedorNav from '@/components/VendedorNav.vue'
 import { produtosVendedor, type ProdutoVendedor } from '@/data/vendedor'
 
 interface Alteracao{estoque:number;minimo:number}

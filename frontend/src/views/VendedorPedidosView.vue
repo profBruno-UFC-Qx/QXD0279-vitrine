@@ -1,6 +1,5 @@
 <template>
   <main class="pagina-vendedor">
-    <VendedorNav />
     <header class="cabecalho"><div><span class="sobrelinha">Vendas</span><h1>Pedidos recebidos</h1><p>Acompanhe as vendas e mantenha os clientes informados sobre cada etapa.</p></div><button class="botao secundario" type="button" @click="exportar">{{ exportando ? 'Gerando arquivo...' : 'Exportar pedidos' }}</button></header>
 
     <section class="metricas">
@@ -40,7 +39,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import VendedorNav from '@/components/VendedorNav.vue'
 import { pedidosVendedor, rotulosStatusVenda, totalPedido, type PedidoVendedor, type StatusPedidoVendedor } from '@/data/vendedor'
 
 const busca = ref('')
