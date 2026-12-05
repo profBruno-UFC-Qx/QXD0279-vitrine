@@ -1,43 +1,95 @@
-import { reactive } from 'vue'
+import { defineStore } from "pinia";
 
-export type PapelSessao = 'VISITANTE' | 'CLIENTE' | 'VENDEDOR' | 'ADMINISTRADOR'
+export type PapelSessao =
+  | "VISITANTE"
+  | "CLIENTE"
+  | "VENDEDOR"
+  | "ADMINISTRADOR";
 
 interface SessaoUsuario {
-  autenticado: boolean
-  nome: string
-  email: string
-  papel: PapelSessao
+  autenticado: boolean;
+  nome: string;
+  email: string;
+  papel: PapelSessao;
 }
 
-const sessaoSalva = window.localStorage.getItem('vitrine-sessao')
-const inicial: SessaoUsuario = sessaoSalva
-  ? JSON.parse(sessaoSalva)
-  : { autenticado: false, nome: 'Visitante', email: '', papel: 'VISITANTE' }
+const sessaoInicial: SessaoUsuario = {
+  autenticado: false,
+  nome: "Visitante",
+  email: "",
+  papel: "VISITANTE",
+};
 
-export const sessao = reactive<SessaoUsuario>(inicial)
+function carregarSessao(): SessaoUsuario {
+  const sessaoSalva = window.localStorage.getItem("vitrine-sessao");
+  if (!sessaoSalva) return { ...sessaoInicial };
 
-function persistir(): void {
-  window.localStorage.setItem('vitrine-sessao', JSON.stringify(sessao))
-}
-
-export function entrarNaSessao(email: string): PapelSessao {
-  const normalizado = email.toLowerCase()
-  if (normalizado.includes('admin')) {
-    Object.assign(sessao, { autenticado: true, nome: 'Ana Luísa Mendes', email, papel: 'ADMINISTRADOR' as PapelSessao })
-  } else if (normalizado.includes('vendedor') || normalizado.includes('rodrigo')) {
-    Object.assign(sessao, { autenticado: true, nome: 'Rodrigo Vasconcelos', email, papel: 'VENDEDOR' as PapelSessao })
-  } else {
-    Object.assign(sessao, { autenticado: true, nome: 'Mariana Costa', email, papel: 'CLIENTE' as PapelSessao })
+  try {
+    return { ...sessaoInicial, ...JSON.parse(sessaoSalva) };
+  } catch {
+    window.localStorage.removeItem("vitrine-sessao");
+    return { ...sessaoInicial };
   }
-  persistir()
-  return sessao.papel
 }
 
-export function sairDaSessao(): void {
-  Object.assign(sessao, { autenticado: false, nome: 'Visitante', email: '', papel: 'VISITANTE' as PapelSessao })
-  window.localStorage.removeItem('vitrine-sessao')
-}
+export const useSessionStore = defineStore("session", {
+  state: (): SessaoUsuario => carregarSessao(),
 
-export function iniciaisSessao(): string {
-  return sessao.nome.split(/\s+/).slice(0, 2).map(parte => parte[0]).join('').toUpperCase()
-}
+  getters: {
+    primeiroNome: (estado) => estado.nome.split(/\s+/)[0],
+    iniciais: (estado) =>
+      estado.nome
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((parte) => parte[0])
+        .join("")
+        .toUpperCase(),
+  },
+
+  actions: {
+    persistir(): void {
+      window.localStorage.setItem(
+        "vitrine-sessao",
+        JSON.stringify(this.$state)
+      );
+    },
+
+    entrar(email: string): PapelSessao {
+      const normalizado = email.toLowerCase();
+
+      if (normalizado.includes("admin")) {
+        this.$patch({
+          autenticado: true,
+          nome: "Ana Luísa Mendes",
+          email,
+          papel: "ADMINISTRADOR",
+        });
+      } else if (
+        normalizado.includes("vendedor") ||
+        normalizado.includes("rodrigo")
+      ) {
+        this.$patch({
+          autenticado: true,
+          nome: "Rodrigo Vasconcelos",
+          email,
+          papel: "VENDEDOR",
+        });
+      } else {
+        this.$patch({
+          autenticado: true,
+          nome: "Mariana Costa",
+          email,
+          papel: "CLIENTE",
+        });
+      }
+
+      this.persistir();
+      return this.papel;
+    },
+
+    sair(): void {
+      this.$patch({ ...sessaoInicial });
+      window.localStorage.removeItem("vitrine-sessao");
+    },
+  },
+});

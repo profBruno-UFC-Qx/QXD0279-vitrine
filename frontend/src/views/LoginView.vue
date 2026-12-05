@@ -12,13 +12,20 @@
           <div>
             <span class="selo-moda">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4.9 7.5A8 8 0 0 1 18 5.1l1.5-.1-.1 4.2-4.1-.6 1.1-1.2A5.5 5.5 0 0 0 7.1 9" />
-                <path d="M19.1 16.5A8 8 0 0 1 6 18.9l-1.5.1.1-4.2 4.1.6-1.1 1.2a5.5 5.5 0 0 0 9.3-1.6" />
+                <path
+                  d="M4.9 7.5A8 8 0 0 1 18 5.1l1.5-.1-.1 4.2-4.1-.6 1.1-1.2A5.5 5.5 0 0 0 7.1 9"
+                />
+                <path
+                  d="M19.1 16.5A8 8 0 0 1 6 18.9l-1.5.1.1-4.2 4.1.6-1.1 1.2a5.5 5.5 0 0 0 9.3-1.6"
+                />
               </svg>
               Moda Circular
             </span>
             <h2>Peças com história, curadoria de confiança.</h2>
-            <p>Compre e venda roupas selecionadas com transparência, segurança e impacto positivo.</p>
+            <p>
+              Compre e venda roupas selecionadas com transparência, segurança e
+              impacto positivo.
+            </p>
           </div>
 
           <div class="imagem-editorial">
@@ -30,7 +37,9 @@
 
           <div class="seguranca">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3 4.5 6v5.2c0 4.6 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.2 7.5-9.8V6L12 3Z" />
+              <path
+                d="M12 3 4.5 6v5.2c0 4.6 3.2 8.2 7.5 9.8 4.3-1.6 7.5-5.2 7.5-9.8V6L12 3Z"
+              />
               <path d="m8.8 12 2.1 2.1 4.5-4.5" />
             </svg>
             <span>Transações protegidas pela Vitrine</span>
@@ -40,7 +49,10 @@
         <section class="area-formulario" aria-labelledby="titulo-login">
           <div class="introducao-login">
             <h1 id="titulo-login">Entre na sua conta</h1>
-            <p>Acesse sua conta para acompanhar seus pedidos e continuar suas compras.</p>
+            <p>
+              Acesse sua conta para acompanhar seus pedidos e continuar suas
+              compras.
+            </p>
           </div>
 
           <div v-if="erroGeral" class="erro-geral" role="alert">
@@ -53,7 +65,9 @@
 
           <form novalidate @submit.prevent="entrar">
             <div class="grupo-campo">
-              <label for="email">E-mail <span aria-hidden="true">*</span></label>
+              <label for="email"
+                >E-mail <span aria-hidden="true">*</span></label
+              >
               <input
                 id="email"
                 v-model.trim="email"
@@ -71,7 +85,9 @@
             </div>
 
             <div class="grupo-campo">
-              <label for="password">Senha <span aria-hidden="true">*</span></label>
+              <label for="password"
+                >Senha <span aria-hidden="true">*</span></label
+              >
               <div class="campo-senha">
                 <input
                   id="password"
@@ -90,12 +106,20 @@
                   :aria-label="exibirSenha ? 'Ocultar senha' : 'Mostrar senha'"
                   @click="exibirSenha = !exibirSenha"
                 >
-                  <svg v-if="!exibirSenha" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+                  <svg
+                    v-if="!exibirSenha"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                    />
                     <circle cx="12" cy="12" r="2.7" />
                   </svg>
                   <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path
+                      d="m3 3 18 18M10.6 6.1A9 9 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12s3.5 6 9.5 6c1.4 0 2.7-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"
+                    />
                   </svg>
                 </button>
               </div>
@@ -109,12 +133,18 @@
                 <input v-model="lembrar" type="checkbox" name="remember" />
                 <span>Lembrar de mim</span>
               </label>
-              <a href="#" @click.prevent="informarRecuperacao">Esqueci minha senha</a>
+              <a href="#" @click.prevent="informarRecuperacao"
+                >Esqueci minha senha</a
+              >
             </div>
 
             <button class="botao-entrar" type="submit" :disabled="enviando">
-              <span v-if="enviando" class="carregando" aria-hidden="true"></span>
-              {{ enviando ? 'Entrando...' : 'Entrar' }}
+              <span
+                v-if="enviando"
+                class="carregando"
+                aria-hidden="true"
+              ></span>
+              {{ enviando ? "Entrando..." : "Entrar" }}
             </button>
           </form>
 
@@ -142,53 +172,56 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { entrarNaSessao } from '@/stores/session'
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
+import { useSessionStore } from "@/stores/session";
 
-const email = ref('')
-const senha = ref('')
-const lembrar = ref(false)
-const exibirSenha = ref(false)
-const emailTocado = ref(false)
-const senhaTocada = ref(false)
-const formularioEnviado = ref(false)
-const enviando = ref(false)
-const erroGeral = ref('')
-const router = useRouter()
+const email = ref("");
+const senha = ref("");
+const lembrar = ref(false);
+const exibirSenha = ref(false);
+const emailTocado = ref(false);
+const senhaTocada = ref(false);
+const formularioEnviado = ref(false);
+const enviando = ref(false);
+const erroGeral = ref("");
+const router = useRouter();
+const sessionStore = useSessionStore();
 
-const emailValido = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
+const emailValido = computed(() =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)
+);
 
 const erroEmail = computed(() => {
-  if (!emailTocado.value && !formularioEnviado.value) return ''
-  if (!email.value) return 'Informe seu e-mail.'
-  if (!emailValido.value) return 'Informe um endereço de e-mail válido.'
-  return ''
-})
+  if (!emailTocado.value && !formularioEnviado.value) return "";
+  if (!email.value) return "Informe seu e-mail.";
+  if (!emailValido.value) return "Informe um endereço de e-mail válido.";
+  return "";
+});
 
 const erroSenha = computed(() => {
-  if (!senhaTocada.value && !formularioEnviado.value) return ''
-  return senha.value ? '' : 'Informe sua senha.'
-})
+  if (!senhaTocada.value && !formularioEnviado.value) return "";
+  return senha.value ? "" : "Informe sua senha.";
+});
 
 function entrar(): void {
-  formularioEnviado.value = true
-  erroGeral.value = ''
+  formularioEnviado.value = true;
+  erroGeral.value = "";
 
-  if (erroEmail.value || erroSenha.value) return
+  if (erroEmail.value || erroSenha.value) return;
 
-  enviando.value = true
+  enviando.value = true;
   window.setTimeout(() => {
-    enviando.value = false
-    const papel = entrarNaSessao(email.value)
-    if (papel === 'ADMINISTRADOR') router.push({ name: 'admin-dashboard' })
-    else if (papel === 'VENDEDOR') router.push({ name: 'vendedor-pedidos' })
-    else router.push({ name: 'home' })
-  }, 800)
+    enviando.value = false;
+    const papel = sessionStore.entrar(email.value);
+    if (papel === "ADMINISTRADOR") router.push({ name: "admin-dashboard" });
+    else if (papel === "VENDEDOR") router.push({ name: "vendedor-pedidos" });
+    else router.push({ name: "home" });
+  }, 800);
 }
 
 function informarRecuperacao(): void {
-  erroGeral.value = 'A recuperação de senha será disponibilizada em breve.'
+  erroGeral.value = "A recuperação de senha será disponibilizada em breve.";
 }
 </script>
 
@@ -220,11 +253,16 @@ function informarRecuperacao(): void {
 .rodape-login {
   width: 100%;
   background: #fff;
-  border-color: rgba(197, 198, 204, .5);
+  border-color: rgba(197, 198, 204, 0.5);
 }
 
-.cabecalho-login { border-bottom: 1px solid rgba(197, 198, 204, .5); }
-.rodape-login { margin-top: auto; border-top: 1px solid rgba(197, 198, 204, .5); }
+.cabecalho-login {
+  border-bottom: 1px solid rgba(197, 198, 204, 0.5);
+}
+.rodape-login {
+  margin-top: auto;
+  border-top: 1px solid rgba(197, 198, 204, 0.5);
+}
 
 .limite-cabecalho,
 .limite-rodape {
@@ -244,11 +282,13 @@ function informarRecuperacao(): void {
   color: var(--cor-primaria);
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
-.marca:hover { opacity: .78; }
+.marca:hover {
+  opacity: 0.78;
+}
 
 .marca:focus-visible,
 .pagina-login button:focus-visible,
@@ -272,10 +312,10 @@ function informarRecuperacao(): void {
   max-width: 920px;
   grid-template-columns: 5fr 7fr;
   overflow: hidden;
-  border: 1px solid rgba(197, 198, 204, .45);
+  border: 1px solid rgba(197, 198, 204, 0.45);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 4px 24px rgba(18, 28, 42, .06);
+  box-shadow: 0 4px 24px rgba(18, 28, 42, 0.06);
 }
 
 .apresentacao-login {
@@ -286,7 +326,7 @@ function informarRecuperacao(): void {
   justify-content: space-between;
   padding: 24px;
   overflow: hidden;
-  border-right: 1px solid rgba(197, 198, 204, .35);
+  border-right: 1px solid rgba(197, 198, 204, 0.35);
   background: var(--fundo-suave);
 }
 
@@ -312,7 +352,10 @@ function informarRecuperacao(): void {
   stroke-linejoin: round;
 }
 
-.selo-moda svg { width: 16px; stroke-width: 1.8; }
+.selo-moda svg {
+  width: 16px;
+  stroke-width: 1.8;
+}
 
 .apresentacao-login h2 {
   margin: 24px 0 0;
@@ -350,7 +393,12 @@ function informarRecuperacao(): void {
   font-size: 14px;
 }
 
-.seguranca svg { width: 19px; flex: 0 0 auto; color: var(--cor-primaria); stroke-width: 1.8; }
+.seguranca svg {
+  width: 19px;
+  flex: 0 0 auto;
+  color: var(--cor-primaria);
+  stroke-width: 1.8;
+}
 
 .area-formulario {
   display: flex;
@@ -363,13 +411,15 @@ function informarRecuperacao(): void {
   padding: 48px;
 }
 
-.introducao-login { margin-bottom: 24px; }
+.introducao-login {
+  margin-bottom: 24px;
+}
 
 .introducao-login h1 {
   margin: 0;
   font-size: 32px;
   line-height: 1.25;
-  letter-spacing: -.01em;
+  letter-spacing: -0.01em;
 }
 
 .introducao-login p {
@@ -392,7 +442,11 @@ function informarRecuperacao(): void {
   line-height: 1.4;
 }
 
-.erro-geral svg { width: 18px; flex: 0 0 auto; stroke-width: 1.8; }
+.erro-geral svg {
+  width: 18px;
+  flex: 0 0 auto;
+  stroke-width: 1.8;
+}
 
 .area-formulario form {
   display: flex;
@@ -407,7 +461,9 @@ function informarRecuperacao(): void {
   font-weight: 600;
 }
 
-.grupo-campo label span { color: var(--erro); }
+.grupo-campo label span {
+  color: var(--erro);
+}
 
 .grupo-campo input:not([type="checkbox"]) {
   width: 100%;
@@ -418,14 +474,22 @@ function informarRecuperacao(): void {
   color: var(--texto);
   font: inherit;
   font-size: 16px;
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.grupo-campo input::placeholder { color: rgba(88, 95, 108, .62); }
-.grupo-campo input[aria-invalid="true"] { border-color: var(--erro); }
+.grupo-campo input::placeholder {
+  color: rgba(88, 95, 108, 0.62);
+}
+.grupo-campo input[aria-invalid="true"] {
+  border-color: var(--erro);
+}
 
-.campo-senha { position: relative; }
-.campo-senha input { padding-right: 48px !important; }
+.campo-senha {
+  position: relative;
+}
+.campo-senha input {
+  padding-right: 48px !important;
+}
 
 .alternar-senha {
   position: absolute;
@@ -443,8 +507,13 @@ function informarRecuperacao(): void {
   cursor: pointer;
 }
 
-.alternar-senha:hover { color: var(--cor-primaria); }
-.alternar-senha svg { width: 20px; stroke-width: 1.7; }
+.alternar-senha:hover {
+  color: var(--cor-primaria);
+}
+.alternar-senha svg {
+  width: 20px;
+  stroke-width: 1.7;
+}
 
 .erro-campo {
   display: flex;
@@ -488,7 +557,9 @@ function informarRecuperacao(): void {
 
 .opcoes-login a:hover,
 .criar-conta a:hover,
-.rodape-login a:hover { text-decoration: underline; }
+.rodape-login a:hover {
+  text-decoration: underline;
+}
 
 .botao-entrar {
   display: flex;
@@ -505,22 +576,31 @@ function informarRecuperacao(): void {
   cursor: pointer;
   font: inherit;
   font-weight: 600;
-  transition: background .2s, opacity .2s;
+  transition: background 0.2s, opacity 0.2s;
 }
 
-.botao-entrar:hover:not(:disabled) { background: var(--cor-primaria-hover); }
-.botao-entrar:disabled { cursor: not-allowed; opacity: .55; }
+.botao-entrar:hover:not(:disabled) {
+  background: var(--cor-primaria-hover);
+}
+.botao-entrar:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
 
 .carregando {
   width: 17px;
   height: 17px;
-  border: 2px solid rgba(255, 255, 255, .45);
+  border: 2px solid rgba(255, 255, 255, 0.45);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: girar .7s linear infinite;
+  animation: girar 0.7s linear infinite;
 }
 
-@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 .criar-conta {
   margin: 24px 0 0;
@@ -529,7 +609,10 @@ function informarRecuperacao(): void {
   text-align: center;
 }
 
-.criar-conta a { margin-left: 3px; font-weight: 700; }
+.criar-conta a {
+  margin-left: 3px;
+  font-weight: 700;
+}
 
 .limite-rodape {
   display: flex;
@@ -547,28 +630,60 @@ function informarRecuperacao(): void {
   gap: 12px;
 }
 
-.copyright-login strong { font-size: 20px; }
+.copyright-login strong {
+  font-size: 20px;
+}
 .copyright-login span,
-.limite-rodape nav { color: var(--texto-secundario); font-size: 14px; }
-.limite-rodape nav { gap: 24px; }
+.limite-rodape nav {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+.limite-rodape nav {
+  gap: 24px;
+}
 
 @media (max-width: 850px) {
-  .painel-login { max-width: 520px; grid-template-columns: 1fr; }
-  .apresentacao-login { display: none; }
+  .painel-login {
+    max-width: 520px;
+    grid-template-columns: 1fr;
+  }
+  .apresentacao-login {
+    display: none;
+  }
 }
 
 @media (max-width: 620px) {
   .limite-cabecalho,
-  .limite-rodape { width: calc(100% - 32px); }
+  .limite-rodape {
+    width: calc(100% - 32px);
+  }
 
-  .conteudo-login { align-items: flex-start; padding: 24px 16px; }
-  .painel-login { border-radius: 10px; }
-  .area-formulario { padding: 32px 24px; }
-  .introducao-login h1 { font-size: 28px; }
-  .opcoes-login { align-items: flex-start; flex-direction: column; }
+  .conteudo-login {
+    align-items: flex-start;
+    padding: 24px 16px;
+  }
+  .painel-login {
+    border-radius: 10px;
+  }
+  .area-formulario {
+    padding: 32px 24px;
+  }
+  .introducao-login h1 {
+    font-size: 28px;
+  }
+  .opcoes-login {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 
   .limite-rodape,
-  .copyright-login { flex-direction: column; align-items: center; text-align: center; }
-  .limite-rodape nav { gap: 16px; }
+  .copyright-login {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .limite-rodape nav {
+    gap: 16px;
+  }
 }
 </style>

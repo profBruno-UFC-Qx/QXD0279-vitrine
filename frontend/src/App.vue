@@ -10,26 +10,32 @@
     v-if="!usaLayoutAutenticacao && !usaLayoutPainel"
     :aberto="carrinhoAberto"
     @fechar="carrinhoAberto = false"
-    @atualizar-quantidade="quantidadeCarrinho = $event"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import AppNavbar from './components/AppNavbar.vue'
-import FooterBar from './components/FooterBar.vue'
-import CarrinhoLateral from './components/CarrinhoLateral.vue'
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
+import AppNavbar from "./components/AppNavbar.vue";
+import FooterBar from "./components/FooterBar.vue";
+import CarrinhoLateral from "./components/CarrinhoLateral.vue";
+import { useCartStore } from "./stores/cart";
 
-const route = useRoute()
-const carrinhoAberto = ref(false)
-const quantidadeCarrinho = ref(0)
-const usaLayoutAutenticacao = computed(() => route.meta.layout === 'auth')
-const usaLayoutPainel = computed(() => route.path.startsWith('/admin') || route.path.startsWith('/vendedor'))
+const route = useRoute();
+const cartStore = useCartStore();
+const carrinhoAberto = ref(false);
+const quantidadeCarrinho = computed(() => cartStore.totalItens);
+const usaLayoutAutenticacao = computed(() => route.meta.layout === "auth");
+const usaLayoutPainel = computed(
+  () => route.path.startsWith("/admin") || route.path.startsWith("/vendedor")
+);
 
-watch(() => route.fullPath, () => {
-  carrinhoAberto.value = false
-})
+watch(
+  () => route.fullPath,
+  () => {
+    carrinhoAberto.value = false;
+  }
+);
 </script>
 
 <style>
