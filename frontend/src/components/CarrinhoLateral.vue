@@ -115,7 +115,7 @@
             <div v-if="temIndisponivel" class="alerta-indisponivel" role="alert">
               <span aria-hidden="true">!</span> Remova os produtos indisponíveis para continuar.
             </div>
-            <button class="botao finalizar" type="button" :disabled="temIndisponivel">
+            <button class="botao finalizar" type="button" :disabled="temIndisponivel" @click="finalizarCompra">
               Finalizar compra
             </button>
             <button class="continuar" type="button" @click="continuarComprando">Continuar comprando</button>
@@ -128,6 +128,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 interface ItemCarrinho {
   id: number
@@ -150,6 +151,7 @@ interface ItemRemovido {
 const props = defineProps<{
   aberto: boolean
 }>()
+const router = useRouter()
 
 const emit = defineEmits(['fechar', 'atualizar-quantidade'])
 const painel = ref<HTMLElement | null>(null)
@@ -193,6 +195,12 @@ function fechar(): void {
 
 function continuarComprando(): void {
   fechar()
+}
+
+function finalizarCompra(): void {
+  if (temIndisponivel.value || !itens.value.length) return
+  fechar()
+  router.push({ name: 'checkout' })
 }
 
 function alterarQuantidade(id: number, alteracao: number): void {

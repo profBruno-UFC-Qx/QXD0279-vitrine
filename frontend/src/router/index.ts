@@ -27,6 +27,21 @@ const routes: RouteRecordRaw[] = [
     path: '/perfil',
     name: 'perfil',
     component: () => import('../views/PerfilUsuario.vue')
+  },
+  {
+    path: '/checkout',
+    name: 'checkout',
+    component: () => import('../views/CheckoutView.vue')
+  },
+  {
+    path: '/meus-pedidos',
+    name: 'meus-pedidos',
+    component: () => import('../views/MeusPedidosView.vue')
+  },
+  {
+    path: '/meus-pedidos/:id',
+    name: 'detalhes-pedido',
+    component: () => import('../views/DetalhesPedidoView.vue')
   }
 ]
 
