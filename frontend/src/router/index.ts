@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import DetalhesAnuncioView from '../views/DetalhesAnuncioView.vue'
 import LoginView from '../views/LoginView.vue'
 import CadastroView from '../views/CadastroView.vue'
+import PerfilUsuario from '../views/PerfilUsuario.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -26,6 +27,11 @@ const routes: RouteRecordRaw[] = [
     name: 'cadastro',
     component: CadastroView,
     meta: { layout: 'auth' }
+  },
+  {
+    path: '/perfil',
+    name: 'perfil',
+    component: PerfilUsuario
   }
 ]
 
