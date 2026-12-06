@@ -51,7 +51,7 @@
               <div><span>Composição</span><strong>{{ anuncio.composicao }}</strong></div>
             </div>
             <button class="botao principal" :disabled="adicionando || anuncio.estoque === 0" @click="comprarAgora">▣ {{ adicionando ? 'Adicionando...' : 'Comprar agora' }}</button>
-            <div class="acoes-secundarias"><button class="botao secundario" :disabled="adicionando || anuncio.estoque === 0" @click="adicionarAoCarrinho">＋ Sacola</button><button class="botao secundario">◇ Fazer oferta</button></div>
+            <div class="acoes-secundarias"><button class="botao secundario" :disabled="adicionando || anuncio.estoque === 0" @click="adicionarAoCarrinho">＋ Adicionar ao carrinho</button></div>
             <form class="frete" @submit.prevent="calcularFrete">
               <label for="cep">⌖ Calcular frete e prazo</label>
               <div><input id="cep" v-model="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" @input="formatarCep"><button type="submit">Calcular</button></div>
@@ -62,12 +62,10 @@
 
           <section class="card vendedor-card">
             <div class="vendedor-topo">
-              <div class="avatar">LM<span>✓</span></div>
-              <div class="vendedor-nome"><h2>Lucas Martins <small>Verificado</small></h2><p>★ <b>4,9</b> (84 vendas concluídas)</p></div>
-              <button>Ver perfil</button>
+              <div class="avatar">{{ iniciaisVendedor }}<span v-if="anuncio.vendedorStatus === 'ATIVO'">✓</span></div>
+              <div class="vendedor-nome"><h2>{{ anuncio.vendedorNome }} <small v-if="anuncio.vendedorStatus === 'ATIVO'">Verificado</small></h2><p>Vendedor na Vitrine desde {{ vendedorDesde }}</p></div>
             </div>
-            <div class="dados-vendedor"><span>⚡ Envia em até 24h úteis</span><span>⌖ {{ anuncio.endereco }}</span></div>
-            <button class="botao secundario contato">◇ Conversar com Lucas</button>
+            <div class="dados-vendedor"><span>✉ {{ anuncio.vendedorEmail }}</span><span>▣ {{ anuncio.estoque }} {{ anuncio.estoque === 1 ? 'unidade disponível' : 'unidades disponíveis' }}</span></div>
           </section>
 
           <section class="card sobre-card">
@@ -122,6 +120,8 @@ const anuncio = computed<Anuncio | undefined>(() => {
 const precoFormatado = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco) : '')
 const parcelaFormatada = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco / 3) : '')
 const pixFormatado = computed(() => anuncio.value ? formatarMoeda(anuncio.value.preco * 0.95) : '')
+const iniciaisVendedor = computed(() => anuncio.value?.vendedorNome.split(/\s+/).slice(0, 2).map(nome => nome[0]).join('').toUpperCase() ?? '')
+const vendedorDesde = computed(() => anuncio.value ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(anuncio.value.vendedorDesde)) : '')
 const anunciosRelacionados = computed<Anuncio[]>(() => {
   return anuncios.filter(item => item.id !== Number(route.params.id)).slice(0, 4)
 })
@@ -178,7 +178,7 @@ function calcularFrete(): void {
 .card { border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(18,28,42,.06); }.garantias { padding: 24px; }.garantias h2, .sobre-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; font-size: 20px; }.icone-circular { display: grid; width: 32px; height: 32px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #dee9fc; font-weight: 700; }.icone-circular.escuro { width: 24px; height: 24px; background: #212b3a; color: #fff; font-size: 13px; }.garantias-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }.garantias article { display: flex; align-items: flex-start; gap: 12px; }.garantias h3 { margin: 1px 0 5px; font-size: 14px; }.garantias p { margin: 0; color: #616b79; font-size: 13px; line-height: 1.45; }
 .compra-card { display: flex; flex-direction: column; gap: 20px; padding: 24px; }.linha-superior { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #585f6c; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }.peca-unica { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 999px; background: #dee9fc; color: #444b57; letter-spacing: 0; text-transform: none; }.peca-unica i { width: 7px; height: 7px; border-radius: 50%; background: #212b3a; }.compra-card h1 { margin: -7px 0 0; font-size: 32px; line-height: 1.2; letter-spacing: -.02em; }
 .preco-box { padding: 20px; border-radius: 8px; background: #eff4ff; }.preco-box > strong { display: block; margin-bottom: 12px; font-size: 42px; line-height: 1; }.preco-box p { margin: 6px 0 0; font-size: 14px; }.preco-box .pix { color: #374151; font-weight: 600; }.atributos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }.atributos div { display: flex; min-height: 75px; flex-direction: column; justify-content: center; padding: 12px; border-radius: 8px; background: #eff4ff; }.atributos span { margin-bottom: 4px; color: #687181; font-size: 11px; font-weight: 700; text-transform: uppercase; }.atributos strong { font-size: 15px; line-height: 1.25; }
-.botao { border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; }.principal { height: 50px; background: #212b3a; color: #fff; font-size: 17px; }.principal:hover { background: #374151; }.acoes-secundarias { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }.secundario { min-height: 44px; background: #dee9fc; color: #212b3a; font-size: 15px; }.secundario:hover { background: #d2def2; }
+.botao { border: 0; border-radius: 8px; cursor: pointer; font-weight: 700; }.principal { height: 50px; background: #212b3a; color: #fff; font-size: 17px; }.principal:hover { background: #374151; }.acoes-secundarias { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; }.acoes-secundarias .secundario { width: 100%; min-height: 50px; }.secundario { min-height: 44px; background: #dee9fc; color: #212b3a; font-size: 15px; }.secundario:hover { background: #d2def2; }
 .frete { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 8px; background: #eff4ff; }.frete label { font-size: 15px; font-weight: 700; }.frete > div { display: flex; gap: 8px; }.frete input { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid transparent; border-radius: 7px; outline: none; font-size: 15px; }.frete input:focus { border-color: #374151; }.frete button { padding: 0 18px; border: 0; border-radius: 7px; background: #212b3a; color: #fff; cursor: pointer; font-weight: 700; }.frete .erro-cep { margin: 0; color: #ba1a1a; font-size: 12px; }.frete .resultado-frete { align-items: center; justify-content: space-between; padding-top: 5px; color: #374151; font-size: 13px; }
 .vendedor-card, .sobre-card { padding: 24px; }.vendedor-topo { display: flex; align-items: center; gap: 12px; }.avatar { position: relative; display: grid; width: 56px; height: 56px; flex-shrink: 0; place-items: center; border-radius: 50%; background: #374151; color: #fff; font-weight: 800; }.avatar span { position: absolute; right: -2px; bottom: -1px; display: grid; width: 18px; height: 18px; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #dce2f3; color: #212b3a; font-size: 10px; }.vendedor-nome { min-width: 0; flex: 1; }.vendedor-topo h2 { margin: 0 0 5px; font-size: 17px; }.vendedor-topo h2 small { padding: 3px 6px; border-radius: 999px; background: #dee9fc; font-size: 10px; }.vendedor-topo p { margin: 0; color: #687181; font-size: 13px; }.vendedor-topo > button { padding: 7px 10px; border: 0; border-radius: 7px; background: #dee9fc; cursor: pointer; font-size: 12px; font-weight: 700; }.dados-vendedor { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; color: #687181; font-size: 13px; line-height: 1.4; }.contato { width: 100%; }
 .sobre-card > p { margin: 0 0 20px; color: #475569; line-height: 1.65; }.detalhes-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; border-radius: 8px; background: #dce2f3; }.detalhes-lista span { display: flex; flex-direction: column; gap: 5px; padding: 12px; background: #eff4ff; color: #475569; font-size: 13px; }.detalhes-lista b { color: #687181; font-size: 10px; text-transform: uppercase; }.tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }.tags span { padding: 6px 10px; border-radius: 999px; background: #e6eeff; color: #56606d; font-size: 11px; font-weight: 600; }

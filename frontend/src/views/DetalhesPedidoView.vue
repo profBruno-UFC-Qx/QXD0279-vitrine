@@ -21,7 +21,7 @@
       <div class="layout">
         <div class="principal">
           <section class="card itens"><h2>Itens do pedido</h2><article v-for="item in pedido.itens" :key="item.id"><div class="miniatura" :class="`tema-${item.tema}`">◇</div><div><strong>{{ item.nome }}</strong><span>{{ item.categoria }} · Tam. {{ item.tamanho }} · {{ item.cor }}</span><small>Quantidade: {{ item.quantidade }}</small></div><b>{{ moeda(item.precoUnitario * item.quantidade) }}</b></article></section>
-          <section class="card endereco"><h2>Endereço de entrega</h2><p><strong>Mariana Costa</strong><br>Rua das Flores, 120, Apto. 302<br>Centro · Fortaleza - CE<br>60000-000</p></section>
+          <section class="card endereco"><h2>Endereço de entrega</h2><p><strong>{{ pedido.cliente }}</strong><template v-for="linha in linhasEndereco" :key="linha"><br>{{ linha }}</template></p></section>
         </div>
         <aside class="lateral">
           <section class="card resumo"><h2>Resumo do pagamento</h2><dl><div><dt>Subtotal</dt><dd>{{ moeda(pedido.subtotal) }}</dd></div><div><dt>Frete</dt><dd>{{ moeda(pedido.frete) }}</dd></div><div><dt>Desconto</dt><dd class="verde">− {{ moeda(pedido.desconto) }}</dd></div><div class="total"><dt>Total</dt><dd>{{ moeda(pedido.total) }}</dd></div></dl><p><span>Forma de pagamento</span><strong>{{ pedido.formaPagamento }}</strong></p></section>
@@ -56,6 +56,15 @@ const etapas = [
   { titulo: 'Enviado', descricao: 'Pedido em transporte' },
   { titulo: 'Entregue', descricao: 'Entrega concluída' }
 ]
+const linhasEndereco = computed(() => {
+  if (!pedido.value?.endereco) return []
+  const partes = pedido.value.endereco.split(',').map(parte => parte.trim()).filter(Boolean)
+  if (partes.length < 4) return [pedido.value.endereco]
+  const cep = partes.pop() ?? ''
+  const cidadeEstado = partes.pop() ?? ''
+  const bairro = partes.pop() ?? ''
+  return [partes.join(', '), `${bairro} · ${cidadeEstado}`, cep]
+})
 const mapaEtapas: Record<StatusPedido, number> = { AGUARDANDO_PAGAMENTO: 0, PROCESSANDO: 2, ENVIADO: 3, ENTREGUE: 4, CANCELADO: 0 }
 const etapaAtual = computed(() => mapaEtapas[statusAtual.value])
 const podeCancelar = computed(() => ['AGUARDANDO_PAGAMENTO', 'PROCESSANDO'].includes(statusAtual.value))
