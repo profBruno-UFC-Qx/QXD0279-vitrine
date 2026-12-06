@@ -26,6 +26,7 @@ const product = {
 function serviceWithProduct() {
   const repository = {
     findById: vi.fn().mockResolvedValue({ ...product }),
+    create: vi.fn().mockImplementation(async value => value),
     save: vi.fn().mockImplementation(async value => value)
   } as unknown as ProductsRepository
   const categories = { findById: vi.fn().mockResolvedValue({ id: 1 }) } as unknown as CategoriesRepository
@@ -34,6 +35,12 @@ function serviceWithProduct() {
 }
 
 describe('ProductsService', () => {
+  it('cadastra o produto do vendedor usando o próprio usuário como responsável', async () => {
+    const { service, repository } = serviceWithProduct()
+    await service.create({ name: 'Camisa', description: 'Camisa de teste', price: 80, stock: 2, minimumStock: 1, size: 'M', color: 'Branca', condition: 'Ótimo estado', composition: 'Algodão', categoryId: 1, status: ProductStatus.ATIVO }, { id: 10, role: UserRole.VENDEDOR })
+    expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Camisa', sellerId: 10 }))
+  })
+
   it('não permite que vendedor edite os dados gerais de um produto', async () => {
     const { service } = serviceWithProduct()
     await expect(service.update(1, { price: 200 }, { id: 10, role: UserRole.VENDEDOR })).rejects.toMatchObject({ status: 403 })
