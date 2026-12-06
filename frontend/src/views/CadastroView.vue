@@ -292,11 +292,13 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { api, ApiError } from "@/services/api";
 import type { RespostaApi, UsuarioApi } from "@/types";
 
 type NivelForca = "vazia" | "fraca" | "media" | "forte";
 
+const router = useRouter();
 const nomeCompleto = ref("");
 const email = ref("");
 const senha = ref("");
@@ -427,6 +429,7 @@ async function criarConta(): Promise<void> {
   try {
     await api.post<RespostaApi<UsuarioApi>>("/auth/register", { name: nomeCompleto.value, email: email.value, password: senha.value }, { autenticado: false });
     cadastroConcluido.value = true;
+    await router.push({ name: "login", query: { cadastro: "sucesso" } });
   } catch (erro) {
     erroGeral.value = erro instanceof ApiError ? erro.message : "Não foi possível criar sua conta.";
   } finally {

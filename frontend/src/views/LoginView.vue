@@ -63,6 +63,11 @@
             <span>{{ erroGeral }}</span>
           </div>
 
+          <div v-if="mensagemSucesso" class="sucesso-geral" role="status">
+            <span aria-hidden="true">✓</span>
+            <span>{{ mensagemSucesso }}</span>
+          </div>
+
           <form novalidate @submit.prevent="entrar">
             <div class="grupo-campo">
               <label for="email"
@@ -188,12 +193,16 @@ const senhaTocada = ref(false);
 const formularioEnviado = ref(false);
 const enviando = ref(false);
 const erroGeral = ref("");
+const mensagemSucesso = ref("");
 const route = useRoute();
 const router = useRouter();
 const sessionStore = useSessionStore();
 
 if (route.query.motivo === "expirada") {
   erroGeral.value = "Sua sessão expirou. Entre novamente para continuar.";
+}
+if (route.query.cadastro === "sucesso") {
+  mensagemSucesso.value = "Conta criada com sucesso. Entre com seu e-mail e senha.";
 }
 
 const emailValido = computed(() =>
@@ -457,6 +466,24 @@ async function entrar(): Promise<void> {
   width: 18px;
   flex: 0 0 auto;
   stroke-width: 1.8;
+}
+
+.sucesso-geral {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.sucesso-geral > span:first-child {
+  font-weight: 800;
 }
 
 .area-formulario form {
