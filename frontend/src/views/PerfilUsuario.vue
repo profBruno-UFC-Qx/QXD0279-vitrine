@@ -347,6 +347,8 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
+import { useCartStore } from "@/stores/cart";
+import { pedidos } from "@/data/pedidos";
 import type { PapelUsuario, UsuarioAutenticado } from "@/types";
 import type { RespostaApi, UsuarioApi } from "@/types";
 import { api, ApiError } from "@/services/api";
@@ -367,6 +369,7 @@ const rotulosPapel: Record<PapelUsuario, string> = {
 
 const router = useRouter();
 const sessionStore = useSessionStore();
+const cartStore = useCartStore();
 const papelAtual = computed<PapelUsuario>(() =>
   sessionStore.papel === "VISITANTE" ? "CLIENTE" : sessionStore.papel
 );
@@ -432,9 +435,9 @@ const metricasAtuais = computed<Metrica[]>(
   () =>
     ({
       CLIENTE: [
-        { valor: "8", rotulo: "Pedidos realizados" },
-        { valor: "2", rotulo: "Pedidos em andamento" },
-        { valor: "3", rotulo: "Itens no carrinho" },
+        { valor: String(pedidos.length), rotulo: "Pedidos realizados" },
+        { valor: String(pedidos.filter(pedido => !["ENTREGUE", "CANCELADO"].includes(pedido.status)).length), rotulo: "Pedidos em andamento" },
+        { valor: String(cartStore.totalItens), rotulo: "Itens no carrinho" },
       ],
       VENDEDOR: [
         { valor: "24", rotulo: "Pedidos recebidos" },
@@ -453,7 +456,7 @@ const metricasAtuais = computed<Metrica[]>(
 const atalhosAtuais = computed(
   () =>
     ({
-      CLIENTE: ["Ver meus pedidos", "Abrir carrinho"],
+      CLIENTE: ["Ver meus pedidos"],
       VENDEDOR: ["Ver pedidos", "Gerenciar estoque"],
       ADMINISTRADOR: [
         "Gerenciar usuários",
