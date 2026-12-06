@@ -9,7 +9,7 @@
     <section v-if="filtrados.length" class="grade-produtos">
       <article v-for="produto in filtrados" :key="produto.id" class="produto-card">
         <div class="imagem" :class="`tema-${produto.tema}`"><span>{{ produto.categoria }}</span><b v-if="produto.estoque===0" class="badge-imagem">Sem estoque</b></div>
-        <div class="corpo"><div class="linha-status"><span class="status" :class="produto.status.toLowerCase()">{{ produto.status==='ATIVO'?'Ativo':'Pausado' }}</span><small>Produto #{{ produto.id }}</small></div><h2>{{ produto.nome }}</h2><p>{{ produto.categoria }} · Tam. {{ produto.tamanho }}</p><div class="preco"><strong>{{ moeda(produto.preco) }}</strong><span>{{ produto.estoque }} em estoque</span></div><div class="desempenho"><span><b>{{ produto.vendas }}</b> vendas</span><span><b>{{ moeda(produto.vendas*produto.preco) }}</b> faturados</span></div><div class="acoes"><RouterLink :to="{name:'vendedor-estoque',query:{produto:produto.id}}">Atualizar estoque</RouterLink></div></div>
+        <div class="corpo"><div class="linha-status"><span class="status" :class="produto.status.toLowerCase()">{{ produto.status==='ATIVO'?'Ativo':'Pausado' }}</span><small>Produto #{{ produto.id }}</small></div><h2>{{ produto.nome }}</h2><p>{{ produto.categoria }} · Tam. {{ produto.tamanho }}</p><div class="preco"><strong>{{ moeda(produto.preco) }}</strong><span>{{ produto.estoque }} em estoque</span></div><div class="desempenho"><span><b>{{ produto.vendas }}</b> vendas</span><span><b>{{ moeda(produto.faturamento) }}</b> faturados</span></div><div class="acoes"><RouterLink :to="{name:'vendedor-estoque',query:{produto:produto.id}}">Atualizar estoque</RouterLink></div></div>
       </article>
     </section>
     <section v-else class="vazio"><h2>Nenhum produto encontrado</h2><p>Altere os filtros ou cadastre um novo item.</p></section>
@@ -30,7 +30,7 @@ const ativos=computed(()=>produtosVendedor.filter(p=>p.status==='ATIVO').length)
 const filtrados=computed(()=>produtosVendedor.filter(p=>{const termo=busca.value.toLowerCase();const buscaOk=!termo||`${p.nome} ${p.categoria}`.toLowerCase().includes(termo);const catOk=categoria.value==='TODAS'||p.categoria===categoria.value;const sitOk=situacao.value==='TODAS'||(situacao.value==='SEM_ESTOQUE'?p.estoque===0:p.status===situacao.value);return buscaOk&&catOk&&sitOk}))
 function moeda(v:number):string{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v)}
 function fecharModal():void{modalAberto.value=false}
-function salvarProduto():void{if(produtoEditado.value)Object.assign(produtoEditado.value,form);else produtosVendedor.unshift({id:Math.max(...produtosVendedor.map(p=>p.id))+1,...form,estoqueMinimo:2,vendas:0,status:'ATIVO',tema:2});modalAberto.value=false;notificar(produtoEditado.value?'Produto atualizado com sucesso.':'Produto cadastrado com sucesso.')}
+function salvarProduto():void{if(produtoEditado.value)Object.assign(produtoEditado.value,form);else produtosVendedor.unshift({id:Math.max(...produtosVendedor.map(p=>p.id))+1,...form,estoqueMinimo:2,vendas:0,faturamento:0,status:'ATIVO',tema:2});modalAberto.value=false;notificar(produtoEditado.value?'Produto atualizado com sucesso.':'Produto cadastrado com sucesso.')}
 function notificar(t:string):void{toast.value=t;window.setTimeout(()=>toast.value='',2300)}
 </script>
 

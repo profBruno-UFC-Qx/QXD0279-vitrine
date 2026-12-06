@@ -1,6 +1,6 @@
 <template>
   <main class="pagina-vendedor">
-    <header class="cabecalho"><div><span class="sobrelinha">Vendas</span><h1>Pedidos recebidos</h1><p>Acompanhe as vendas e mantenha os clientes informados sobre cada etapa.</p></div><button class="botao secundario" type="button" @click="exportar">{{ exportando ? 'Gerando arquivo...' : 'Exportar pedidos' }}</button></header>
+    <header class="cabecalho"><div><span class="sobrelinha">Vendas</span><h1>Pedidos recebidos</h1><p>Acompanhe as vendas e mantenha os clientes informados sobre cada etapa.</p></div></header>
 
     <section class="metricas">
       <article><span class="icone azul">▣</span><div><small>Pedidos no período</small><strong>{{ pedidosVendedor.length }}</strong><em>Últimos 30 dias</em></div></article>
@@ -33,7 +33,6 @@
       <div v-else class="vazio"><strong>Nenhum pedido encontrado</strong><p>Altere os filtros para consultar outros pedidos.</p><button @click="limpar">Limpar filtros</button></div>
     </section>
 
-    <div v-if="mensagem" class="toast" role="status">✓ {{ mensagem }}</div>
   </main>
 </template>
 
@@ -44,8 +43,6 @@ import { pedidosVendedor, rotulosStatusVenda, totalPedido, type PedidoVendedor, 
 const busca = ref('')
 const status = ref<StatusPedidoVendedor | 'TODOS'>('TODOS')
 const ordem = ref<'RECENTES' | 'ANTIGOS' | 'MAIOR_VALOR'>('RECENTES')
-const exportando = ref(false)
-const mensagem = ref('')
 const filtrados = computed(() => pedidosVendedor.filter(pedido => {
   const termo = busca.value.toLowerCase()
   return (!termo || `${pedido.id} ${pedido.cliente} ${pedido.email}`.toLowerCase().includes(termo)) && (status.value === 'TODOS' || pedido.status === status.value)
@@ -61,7 +58,6 @@ function iniciais(nome:string):string{return nome.split(' ').slice(0,2).map(part
 function quantidadeItens(pedido:PedidoVendedor):number{return pedido.itens.reduce((soma,item)=>soma+item.quantidade,0)}
 function classeStatus(valor:StatusPedidoVendedor):string{return valor.toLowerCase().replace('_','-')}
 function limpar():void{busca.value='';status.value='TODOS';ordem.value='RECENTES'}
-function exportar():void{exportando.value=true;window.setTimeout(()=>{exportando.value=false;mensagem.value='Relatório de pedidos preparado com sucesso.';window.setTimeout(()=>mensagem.value='',2500)},700)}
 </script>
 
 <style scoped>

@@ -18,7 +18,6 @@
         <div class="coluna-principal">
           <section class="card itens"><div class="titulo-card"><div><h2>Itens vendidos</h2><p>{{ quantidadeItens }} {{ quantidadeItens === 1 ? 'unidade' : 'unidades' }}</p></div></div><article v-for="item in pedido.itens" :key="item.id"><div class="miniatura" :class="`tema-${item.tema}`">◇</div><div><strong>{{ item.nome }}</strong><span>Produto #{{ item.produtoId }} · Tam. {{ item.tamanho }} · {{ item.cor }}</span><small>{{ moeda(item.preco) }} por unidade</small></div><b>{{ item.quantidade }}×</b><strong>{{ moeda(item.preco * item.quantidade) }}</strong></article></section>
           <section class="card cliente-card"><h2>Cliente e entrega</h2><div class="grade-dados"><div><small>Cliente</small><strong>{{ pedido.cliente }}</strong><span>{{ pedido.email }}</span></div><div><small>Endereço de entrega</small><strong>{{ pedido.endereco }}</strong></div></div><div v-if="pedido.rastreio" class="rastreio"><div><small>Código de rastreamento</small><strong>{{ pedido.rastreio }}</strong></div><button @click="copiar">{{ copiado ? 'Copiado!' : 'Copiar' }}</button></div></section>
-          <section class="card observacoes"><h2>Observações internas</h2><textarea v-model="observacao" rows="3" placeholder="Adicione uma observação visível apenas para a equipe..."></textarea><div><small v-if="observacaoSalva">✓ Observação salva</small><button class="botao secundario" @click="salvarObservacao">Salvar observação</button></div></section>
         </div>
         <aside class="coluna-lateral">
           <section class="card resumo"><h2>Resumo financeiro</h2><dl><div><dt>Produtos</dt><dd>{{ moeda(subtotalPedido(pedido)) }}</dd></div><div><dt>Frete pago pelo cliente</dt><dd>{{ moeda(pedido.frete) }}</dd></div><div><dt>Desconto da plataforma</dt><dd>− {{ moeda(pedido.desconto) }}</dd></div><div class="total"><dt>Total do pedido</dt><dd>{{ moeda(totalPedido(pedido)) }}</dd></div></dl><p><span>Pagamento</span><strong>{{ pedido.pagamento }}</strong></p></section>
@@ -40,7 +39,7 @@ import { atualizarStatusPedido, buscarPedidoVendedor, pedidosVendedor, rotulosSt
 
 const route=useRoute()
 const pedido=computed(()=>pedidosVendedor.find(item=>item.id===String(route.params.id)))
-const modalAberto=ref(false),salvando=ref(false),codigoRastreio=ref(''),mensagemCliente=ref(''),observacao=ref(''),observacaoSalva=ref(false),copiado=ref(false),toast=ref('')
+const modalAberto=ref(false),salvando=ref(false),codigoRastreio=ref(''),mensagemCliente=ref(''),copiado=ref(false),toast=ref('')
 const etapas=[
   {status:'NOVO' as StatusPedidoVendedor,rotulo:'Pedido recebido',descricao:'Aguardando validação'},
   {status:'PAGO' as StatusPedidoVendedor,rotulo:'Pagamento aprovado',descricao:'Pronto para separar'},
@@ -62,7 +61,6 @@ function classeStatus(v:StatusPedidoVendedor):string{return v.toLowerCase().repl
 function abrirAtualizacao():void{codigoRastreio.value=pedido.value?.rastreio||'';mensagemCliente.value='';modalAberto.value=true}
 async function confirmarAtualizacao():Promise<void>{if(!pedido.value||!proximoStatus.value)return;salvando.value=true;try{await atualizarStatusPedido(pedido.value.id,proximoStatus.value,codigoRastreio.value);modalAberto.value=false;exibirToast('Status atualizado e cliente notificado.')}finally{salvando.value=false}}
 async function cancelarPedido():Promise<void>{if(pedido.value&&window.confirm('Deseja realmente cancelar este pedido?')){await atualizarStatusPedido(pedido.value.id,'CANCELADO');exibirToast('Pedido cancelado.')}}
-function salvarObservacao():void{observacaoSalva.value=true;window.setTimeout(()=>observacaoSalva.value=false,2000)}
 async function copiar():Promise<void>{if(!pedido.value?.rastreio)return;try{await navigator.clipboard.writeText(pedido.value.rastreio)}catch{copiado.value=false}copiado.value=true;window.setTimeout(()=>copiado.value=false,1500)}
 function exibirToast(texto:string):void{toast.value=texto;window.setTimeout(()=>toast.value='',2600)}
 </script>

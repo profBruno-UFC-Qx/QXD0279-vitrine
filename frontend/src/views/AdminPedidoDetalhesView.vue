@@ -58,17 +58,6 @@
               </div>
             </div>
           </section>
-          <section class="card">
-            <h2>Registro administrativo</h2>
-            <textarea
-              v-model="nota"
-              rows="3"
-              placeholder="Observação interna sobre o pedido"
-            ></textarea
-            ><button class="botao secundario" @click="salvarNota">
-              Salvar observação
-            </button>
-          </section>
         </div>
         <aside>
           <section class="card resumo">
@@ -134,13 +123,7 @@
             >Código de rastreamento<input
               v-model.trim="rastreio"
               placeholder="Opcional" /></label
-          ><label
-            >Motivo/observação<textarea
-              v-model="motivo"
-              rows="3"
-              placeholder="Registre o motivo da alteração"
-            ></textarea>
-          </label>
+          >
           <div class="nota">
             Essa atualização será refletida no acompanhamento do pedido.
           </div>
@@ -181,8 +164,6 @@ const route = useRoute(),
   modalStatus = ref(false),
   novoStatus = ref<StatusPedidoVendedor>("NOVO"),
   rastreio = ref(""),
-  motivo = ref(""),
-  nota = ref(""),
   toast = ref("");
 const pedido = computed(() =>
   pedidosVendedor.find((p) => p.id === String(route.params.id))
@@ -213,11 +194,7 @@ function editarRastreio(): void {
 }
 function cancelar(): void {
   novoStatus.value = "CANCELADO";
-  motivo.value = "Cancelamento administrativo";
   modalStatus.value = true;
-}
-function salvarNota(): void {
-  notificar("Observação administrativa salva.");
 }
 function notificar(t: string): void {
   toast.value = t;
