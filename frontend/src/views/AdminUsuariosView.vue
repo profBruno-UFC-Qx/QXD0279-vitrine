@@ -126,7 +126,9 @@
         <footer>
           <button class="botao secundario" type="button" @click="modal = false">
             Cancelar</button
-          ><button class="botao primario">Salvar usuário</button>
+          ><button class="botao primario" :disabled="salvando">
+            {{ salvando ? "Salvando..." : "Salvar usuário" }}
+          </button>
         </footer>
       </form>
     </div>
@@ -141,9 +143,19 @@
         <div>
           <button class="botao secundario" @click="excluir = null">
             Voltar</button
-          ><button class="botao excluir" @click="confirmarExclusao">
-            Excluir definitivamente
+          ><button class="botao excluir" :disabled="excluindo" @click="confirmarExclusao">
+            {{ excluindo ? "Excluindo..." : "Excluir definitivamente" }}
           </button>
+        </div>
+      </section>
+    </div>
+    <div v-if="erroOperacao" class="fundo-modal camada-erro" @click.self="erroOperacao = ''">
+      <section class="confirmacao erro-operacao" role="alertdialog" aria-modal="true" aria-labelledby="titulo-erro-operacao">
+        <span aria-hidden="true">!</span>
+        <h2 id="titulo-erro-operacao">Não foi possível concluir</h2>
+        <p>{{ erroOperacao }}</p>
+        <div>
+          <button class="botao primario" autofocus @click="erroOperacao = ''">Entendi</button>
         </div>
       </section>
     </div>
@@ -152,6 +164,7 @@
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
+import { ApiError } from "@/services/api";
 import {
   usuariosAdmin,
   rotulosPapelAdmin,
@@ -167,6 +180,9 @@ const busca = ref(""),
   modal = ref(false),
   selecionado = ref<UsuarioAdmin | null>(null),
   excluir = ref<UsuarioAdmin | null>(null),
+  salvando = ref(false),
+  excluindo = ref(false),
+  erroOperacao = ref(""),
   toast = ref("");
 const form = reactive<{
   nome: string;
@@ -207,6 +223,7 @@ function limpar(): void {
   status.value = "TODOS";
 }
 function novoUsuario(): void {
+  erroOperacao.value = "";
   selecionado.value = null;
   Object.assign(form, {
     nome: "",
@@ -217,24 +234,45 @@ function novoUsuario(): void {
   modal.value = true;
 }
 function editar(u: UsuarioAdmin): void {
+  erroOperacao.value = "";
   selecionado.value = u;
   Object.assign(form, u);
   modal.value = true;
 }
 async function salvar(): Promise<void> {
-  await salvarUsuarioApi(form, selecionado.value?.id);
-  modal.value = false;
-  notificar("Usuário salvo com sucesso.");
+  if (salvando.value) return;
+  salvando.value = true;
+  try {
+    await salvarUsuarioApi(form, selecionado.value?.id);
+    modal.value = false;
+    notificar("Usuário salvo com sucesso.");
+  } catch (erro) {
+    erroOperacao.value = mensagemErro(erro);
+  } finally {
+    salvando.value = false;
+  }
 }
 function pedirExclusao(u: UsuarioAdmin): void {
   if (u.papel !== "ADMINISTRADOR") excluir.value = u;
 }
 async function confirmarExclusao(): Promise<void> {
-  if (excluir.value) {
+  if (!excluir.value || excluindo.value) return;
+  excluindo.value = true;
+  try {
     await excluirUsuarioApi(excluir.value.id);
+    excluir.value = null;
+    notificar("Usuário excluído.");
+  } catch (erro) {
+    excluir.value = null;
+    erroOperacao.value = mensagemErro(erro);
+  } finally {
+    excluindo.value = false;
   }
-  excluir.value = null;
-  notificar("Usuário excluído.");
+}
+function mensagemErro(erro: unknown): string {
+  if (erro instanceof ApiError) return erro.message;
+  if (erro instanceof Error) return erro.message;
+  return "Ocorreu um erro inesperado. Tente novamente.";
 }
 function notificar(t: string): void {
   toast.value = t;
@@ -477,6 +515,9 @@ function notificar(t: string): void {
   padding: 20px;
   background: rgba(18, 28, 42, 0.5);
 }
+.camada-erro {
+  z-index: 110;
+}
 .modal,
 .confirmacao {
   width: min(100%, 540px);
@@ -557,6 +598,17 @@ function notificar(t: string): void {
 .confirmacao p {
   color: var(--s);
   line-height: 1.5;
+}
+.erro-operacao {
+  max-width: 440px;
+}
+.erro-operacao > div {
+  justify-content: center;
+}
+.botao:disabled,
+.excluir:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .excluir {
   border: 1px solid #ba1a1a;

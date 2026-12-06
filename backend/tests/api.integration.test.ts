@@ -33,6 +33,12 @@ async function login(email: string, password = 'Senha123!') {
   return response.body.data.token as string
 }
 
+function tokenFor(user: User) {
+  return jwt.sign({ role: user.role }, env.JWT_SECRET, {
+    subject: String(user.id), jwtid: randomUUID(), expiresIn: '1h', algorithm: 'HS256'
+  })
+}
+
 async function createCategory(name = 'Jaquetas') {
   const repo = AppDataSource.getRepository(Category)
   return repo.save(repo.create({ name, description: `${name} de exemplo`, active: true }))
@@ -176,6 +182,43 @@ describe('API Vitrine', () => {
     const updated = await request(app).patch(`/api/v1/orders/${orderId}/status`).set('Authorization', `Bearer ${sellerToken}`).send({ status: 'EM_PREPARACAO' })
     expect(updated.status).toBe(200)
     expect(updated.body.data.status).toBe('EM_PREPARACAO')
+  })
+
+  it('impede excluir cliente com pedido aberto e vendedor com pedido recebido', async () => {
+    const admin = await createUser('admin-exclusao@teste.com', UserRole.ADMINISTRADOR)
+    const seller = await createUser('vendedor-exclusao@teste.com', UserRole.VENDEDOR)
+    const client = await createUser('cliente-exclusao@teste.com', UserRole.CLIENTE)
+    const category = await createCategory('Categoria para exclusão')
+    const product = await createProduct(seller.id, category.id)
+    const adminToken = tokenFor(admin)
+    const clientToken = tokenFor(client)
+
+    await request(app)
+      .post('/api/v1/cart/items')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({ productId: product.id, quantity: 1 })
+    await request(app)
+      .post('/api/v1/orders')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({ paymentMethod: 'PIX', shipping: 0, discount: 0, address: 'Rua de Teste, 100' })
+
+    const productDeletion = await request(app)
+      .delete(`/api/v1/products/${product.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+    expect(productDeletion.status).toBe(409)
+    expect(productDeletion.body.error.message).toContain('pedidos relacionados')
+
+    const clientDeletion = await request(app)
+      .delete(`/api/v1/users/${client.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+    expect(clientDeletion.status).toBe(409)
+    expect(clientDeletion.body.error.message).toContain('pedidos em aberto')
+
+    const sellerDeletion = await request(app)
+      .delete(`/api/v1/users/${seller.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+    expect(sellerDeletion.status).toBe(409)
+    expect(sellerDeletion.body.error.message).toContain('pedidos recebidos')
   })
 
   it('publica a documentação OpenAPI', async () => {

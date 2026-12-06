@@ -1,7 +1,8 @@
-import { ILike } from 'typeorm'
+import { ILike, In } from 'typeorm'
 import { AppDataSource } from '../../database/data-source'
 import { Cart } from '../../entities/Cart'
-import { Order } from '../../entities/Order'
+import { Order, OrderStatus } from '../../entities/Order'
+import { OrderItem } from '../../entities/OrderItem'
 import { Product } from '../../entities/Product'
 import { User, UserRole, UserStatus } from '../../entities/User'
 
@@ -23,11 +24,32 @@ export class UsersRepository {
   }
   async save(user: User) { return this.repo.save(user) }
   async delete(id: number) { return this.repo.delete(id) }
-  async hasDependencies(id: number) {
-    const [orders, products] = await Promise.all([
-      AppDataSource.getRepository(Order).count({ where: { customerId: id } }),
-      AppDataSource.getRepository(Product).count({ where: { sellerId: id } })
-    ])
-    return orders + products > 0
+  async countOpenCustomerOrders(id: number) {
+    return AppDataSource.getRepository(Order).count({
+      where: {
+        customerId: id,
+        status: In([
+          OrderStatus.NOVO,
+          OrderStatus.PAGO,
+          OrderStatus.EM_PREPARACAO,
+          OrderStatus.ENVIADO
+        ])
+      }
+    })
+  }
+  async countCustomerOrders(id: number) {
+    return AppDataSource.getRepository(Order).count({ where: { customerId: id } })
+  }
+  async countSellerOrders(id: number) {
+    const result = await AppDataSource.getRepository(OrderItem)
+      .createQueryBuilder('item')
+      .innerJoin('item.product', 'product')
+      .where('product.sellerId = :id', { id })
+      .select('COUNT(DISTINCT item.orderId)', 'total')
+      .getRawOne<{ total: string | number }>()
+    return Number(result?.total ?? 0)
+  }
+  async countSellerProducts(id: number) {
+    return AppDataSource.getRepository(Product).count({ where: { sellerId: id } })
   }
 }

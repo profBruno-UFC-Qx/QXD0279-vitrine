@@ -129,9 +129,19 @@
         <div>
           <button class="botao secundario" @click="excluir = null">
             Voltar</button
-          ><button class="botao excluir" @click="confirmarExclusao">
-            Excluir produto
+          ><button class="botao excluir" :disabled="excluindo" @click="confirmarExclusao">
+            {{ excluindo ? "Excluindo..." : "Excluir produto" }}
           </button>
+        </div>
+      </section>
+    </div>
+    <div v-if="erroOperacao" class="fundo-modal camada-erro" @click.self="erroOperacao = ''">
+      <section class="confirmacao erro-operacao" role="alertdialog" aria-modal="true" aria-labelledby="titulo-erro-produto">
+        <span aria-hidden="true">!</span>
+        <h2 id="titulo-erro-produto">Não foi possível excluir</h2>
+        <p>{{ erroOperacao }}</p>
+        <div>
+          <button class="botao primario" autofocus @click="erroOperacao = ''">Entendi</button>
         </div>
       </section>
     </div>
@@ -141,7 +151,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
 import { categoriasAdmin, usuariosAdmin } from "@/data/admin";
-import { api } from "@/services/api";
+import { api, ApiError } from "@/services/api";
 import {
   produtosVendedor,
   type ProdutoVendedor,
@@ -154,6 +164,8 @@ const busca = ref(""),
   modal = ref(false),
   selecionado = ref<ProdutoVendedor | null>(null),
   excluir = ref<ProdutoVendedor | null>(null),
+  excluindo = ref(false),
+  erroOperacao = ref(""),
   toast = ref("");
 const form = reactive<{
   nome: string;
@@ -221,15 +233,28 @@ async function salvar(): Promise<void> {
   notificar("Produto salvo com sucesso.");
 }
 function pedirExclusao(p: ProdutoVendedor): void {
+  erroOperacao.value = "";
   excluir.value = p;
 }
 async function confirmarExclusao(): Promise<void> {
-  if (excluir.value) {
+  if (!excluir.value || excluindo.value) return;
+  excluindo.value = true;
+  try {
     await api.delete(`/products/${excluir.value.id}`);
     await carregarProdutosVendedor(true);
+    excluir.value = null;
+    notificar("Produto excluído.");
+  } catch (erro) {
+    excluir.value = null;
+    erroOperacao.value = mensagemErro(erro);
+  } finally {
+    excluindo.value = false;
   }
-  excluir.value = null;
-  notificar("Produto excluído.");
+}
+function mensagemErro(erro: unknown): string {
+  if (erro instanceof ApiError) return erro.message;
+  if (erro instanceof Error) return erro.message;
+  return "Ocorreu um erro inesperado. Tente novamente.";
 }
 function notificar(t: string): void {
   toast.value = t;
@@ -436,6 +461,9 @@ function notificar(t: string): void {
   padding: 20px;
   background: rgba(18, 28, 42, 0.5);
 }
+.camada-erro {
+  z-index: 110;
+}
 .modal,
 .confirmacao {
   width: min(100%, 590px);
@@ -508,6 +536,17 @@ function notificar(t: string): void {
 }
 .confirmacao p {
   color: var(--s);
+}
+.erro-operacao {
+  max-width: 440px;
+}
+.erro-operacao > div {
+  justify-content: center;
+}
+.botao:disabled,
+.excluir:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .excluir {
   border: 1px solid #ba1a1a;

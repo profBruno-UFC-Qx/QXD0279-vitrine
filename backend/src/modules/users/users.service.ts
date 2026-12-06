@@ -13,5 +13,30 @@ export class UsersService {
   async update(id: number, input: UpdateUserInput, actorId: number) { const user = await this.repo.findById(id); if (!user) throw new NotFoundError('Usuário não encontrado'); if (input.email && input.email !== user.email && await this.repo.findByEmail(input.email)) throw new ConflictError('E-mail já cadastrado'); if (id === actorId && (input.role || input.status === UserStatus.BLOQUEADO)) throw new ForbiddenError('Você não pode remover os próprios privilégios ou bloquear sua conta'); Object.assign(user, input); return userDto(await this.repo.save(user)) }
   async updateProfile(id: number, input: { name?: string; email?: string }) { const user = await this.repo.findById(id); if (!user) throw new NotFoundError('Usuário não encontrado'); if (input.email && input.email !== user.email && await this.repo.findByEmail(input.email)) throw new ConflictError('E-mail já cadastrado'); Object.assign(user, input); return userDto(await this.repo.save(user)) }
   async changePassword(id: number, currentPassword: string, newPassword: string) { const user = await this.repo.findByEmailWithPassword((await this.get(id)).email); if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) throw new ForbiddenError('Senha atual incorreta'); user.passwordHash = await bcrypt.hash(newPassword, 10); await this.repo.save(user) }
-  async delete(id: number, actorId: number) { if (id === actorId) throw new ForbiddenError('Você não pode excluir sua própria conta'); if (!await this.repo.findById(id)) throw new NotFoundError('Usuário não encontrado'); if (await this.repo.hasDependencies(id)) throw new ConflictError('Usuário possui pedidos ou produtos relacionados'); await this.repo.delete(id) }
+  async delete(id: number, actorId: number) {
+    if (id === actorId) throw new ForbiddenError('Você não pode excluir sua própria conta')
+
+    const user = await this.repo.findById(id)
+    if (!user) throw new NotFoundError('Usuário não encontrado')
+
+    if (user.role === UserRole.CLIENTE) {
+      if (await this.repo.countOpenCustomerOrders(id)) {
+        throw new ConflictError('Este cliente possui pedidos em aberto e não pode ser excluído.')
+      }
+      if (await this.repo.countCustomerOrders(id)) {
+        throw new ConflictError('Este cliente possui histórico de pedidos e não pode ser excluído. Bloqueie a conta para preservar os dados.')
+      }
+    }
+
+    if (user.role === UserRole.VENDEDOR) {
+      if (await this.repo.countSellerOrders(id)) {
+        throw new ConflictError('Este vendedor possui pedidos recebidos e não pode ser excluído.')
+      }
+      if (await this.repo.countSellerProducts(id)) {
+        throw new ConflictError('Este vendedor possui produtos cadastrados e não pode ser excluído. Remova ou transfira os produtos primeiro.')
+      }
+    }
+
+    await this.repo.delete(id)
+  }
 }
