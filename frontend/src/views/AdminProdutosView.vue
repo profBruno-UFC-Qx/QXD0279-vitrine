@@ -140,11 +140,13 @@
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
-import { categoriasAdmin } from "@/data/admin";
+import { categoriasAdmin, usuariosAdmin } from "@/data/admin";
+import { api } from "@/services/api";
 import {
   produtosVendedor,
   type ProdutoVendedor,
   type StatusProduto,
+  carregarProdutosVendedor,
 } from "@/data/vendedor";
 const busca = ref(""),
   categoria = ref("TODAS"),
@@ -208,25 +210,23 @@ function editar(p: ProdutoVendedor): void {
   Object.assign(form, p);
   modal.value = true;
 }
-function salvar(): void {
-  if (selecionado.value) Object.assign(selecionado.value, form);
-  else
-    produtosVendedor.unshift({
-      id: Math.max(...produtosVendedor.map((p) => p.id)) + 1,
-      ...form,
-      vendas: 0,
-      tema: 2,
-    });
+async function salvar(): Promise<void> {
+  const categoriaSelecionada = categoriasAdmin.find(c => c.nome === form.categoria);
+  const vendedorId = selecionado.value?.vendedorId ?? usuariosAdmin.find(u => u.papel === "VENDEDOR")?.id;
+  if (!categoriaSelecionada || !vendedorId) return;
+  const corpo = { name: form.nome, description: selecionado.value?.descricao ?? "Produto cadastrado pela administração da Vitrine.", price: form.preco, stock: form.estoque, minimumStock: form.estoqueMinimo, size: form.tamanho, color: selecionado.value?.cor ?? "Não informada", condition: selecionado.value?.condicao ?? "Bom estado", composition: selecionado.value?.composicao ?? "Não informada", categoryId: categoriaSelecionada.id, sellerId: vendedorId, status: form.status };
+  if (selecionado.value) await api.patch(`/products/${selecionado.value.id}`, corpo); else await api.post("/products", corpo);
+  await carregarProdutosVendedor(true);
   modal.value = false;
   notificar("Produto salvo com sucesso.");
 }
 function pedirExclusao(p: ProdutoVendedor): void {
   excluir.value = p;
 }
-function confirmarExclusao(): void {
+async function confirmarExclusao(): Promise<void> {
   if (excluir.value) {
-    const i = produtosVendedor.findIndex((p) => p.id === excluir.value?.id);
-    if (i >= 0) produtosVendedor.splice(i, 1);
+    await api.delete(`/products/${excluir.value.id}`);
+    await carregarProdutosVendedor(true);
   }
   excluir.value = null;
   notificar("Produto excluído.");

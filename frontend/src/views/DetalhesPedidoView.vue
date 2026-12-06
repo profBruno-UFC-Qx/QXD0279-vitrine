@@ -39,9 +39,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { pedidos, rotulosStatus, type StatusPedido } from '@/data/pedidos'
+import { buscarPedido, cancelarPedidoApi, pedidos, rotulosStatus, type StatusPedido } from '@/data/pedidos'
 
 const route = useRoute()
 const pedido = computed(() => pedidos.find(item => item.id === String(route.params.id)))
@@ -59,11 +59,13 @@ const etapas = [
 const mapaEtapas: Record<StatusPedido, number> = { AGUARDANDO_PAGAMENTO: 0, PROCESSANDO: 2, ENVIADO: 3, ENTREGUE: 4, CANCELADO: 0 }
 const etapaAtual = computed(() => mapaEtapas[statusAtual.value])
 const podeCancelar = computed(() => ['AGUARDANDO_PAGAMENTO', 'PROCESSANDO'].includes(statusAtual.value))
+watch(pedido, valor => { if (valor) statusAtual.value = valor.status })
+onMounted(() => { void buscarPedido(String(route.params.id)).catch(() => undefined) })
 
 function moeda(valor: number): string { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor) }
 function dataHora(valor: string): string { return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(valor)) }
 function classeStatus(valor: StatusPedido): string { return valor.toLowerCase().replace('_', '-') }
-function cancelarPedido(): void { statusAtual.value = 'CANCELADO'; modalCancelamento.value = false }
+async function cancelarPedido(): Promise<void> { if (!pedido.value) return; await cancelarPedidoApi(pedido.value.id); statusAtual.value = 'CANCELADO'; modalCancelamento.value = false }
 async function copiarCodigo(): Promise<void> {
   if (!pedido.value?.codigoRastreamento) return
   try { await navigator.clipboard.writeText(pedido.value.codigoRastreamento) } catch { /* navegador sem permissão */ }

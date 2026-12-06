@@ -7,7 +7,7 @@ const envSchema = z.object({
   DATABASE_PATH: z.string().min(1).default('./database.sqlite'),
   JWT_SECRET: z.string().min(32),
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(3600),
-  FRONTEND_URL: z.string().url().default('http://localhost:4173')
+  FRONTEND_URL: z.string().url().default('http://localhost:8080')
 })
 
 const result = envSchema.safeParse(process.env)

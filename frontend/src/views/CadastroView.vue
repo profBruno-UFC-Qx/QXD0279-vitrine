@@ -292,6 +292,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { api, ApiError } from "@/services/api";
+import type { RespostaApi, UsuarioApi } from "@/types";
 
 type NivelForca = "vazia" | "fraca" | "media" | "forte";
 
@@ -405,7 +407,7 @@ function classeBarra(indice: number): string {
   return indice <= barrasAtivas ? `ativa ${classeForca.value}` : "";
 }
 
-function criarConta(): void {
+async function criarConta(): Promise<void> {
   formularioEnviado.value = true;
   cadastroConcluido.value = false;
   erroGeral.value = "";
@@ -422,10 +424,14 @@ function criarConta(): void {
   }
 
   enviando.value = true;
-  window.setTimeout(() => {
-    enviando.value = false;
+  try {
+    await api.post<RespostaApi<UsuarioApi>>("/auth/register", { name: nomeCompleto.value, email: email.value, password: senha.value }, { autenticado: false });
     cadastroConcluido.value = true;
-  }, 900);
+  } catch (erro) {
+    erroGeral.value = erro instanceof ApiError ? erro.message : "Não foi possível criar sua conta.";
+  } finally {
+    enviando.value = false;
+  }
 }
 </script>
 

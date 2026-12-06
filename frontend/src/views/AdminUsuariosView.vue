@@ -158,6 +158,8 @@ import {
   type PapelAdmin,
   type StatusUsuario,
   type UsuarioAdmin,
+  salvarUsuarioApi,
+  excluirUsuarioApi,
 } from "@/data/admin";
 const busca = ref(""),
   papel = ref<PapelAdmin | "TODOS">("TODOS"),
@@ -219,25 +221,17 @@ function editar(u: UsuarioAdmin): void {
   Object.assign(form, u);
   modal.value = true;
 }
-function salvar(): void {
-  if (selecionado.value) Object.assign(selecionado.value, form);
-  else
-    usuariosAdmin.push({
-      id: Math.max(...usuariosAdmin.map((u) => u.id)) + 1,
-      ...form,
-      cadastro: "2026-12-05",
-      pedidos: 0,
-    });
+async function salvar(): Promise<void> {
+  await salvarUsuarioApi(form, selecionado.value?.id);
   modal.value = false;
   notificar("Usuário salvo com sucesso.");
 }
 function pedirExclusao(u: UsuarioAdmin): void {
   if (u.papel !== "ADMINISTRADOR") excluir.value = u;
 }
-function confirmarExclusao(): void {
+async function confirmarExclusao(): Promise<void> {
   if (excluir.value) {
-    const i = usuariosAdmin.findIndex((u) => u.id === excluir.value?.id);
-    if (i >= 0) usuariosAdmin.splice(i, 1);
+    await excluirUsuarioApi(excluir.value.id);
   }
   excluir.value = null;
   notificar("Usuário excluído.");

@@ -50,8 +50,8 @@
               <div><span>Cor</span><strong>{{ anuncio.cor }}</strong></div>
               <div><span>Composição</span><strong>{{ anuncio.composicao }}</strong></div>
             </div>
-            <button class="botao principal">▣ Comprar agora</button>
-            <div class="acoes-secundarias"><button class="botao secundario">＋ Sacola</button><button class="botao secundario">◇ Fazer oferta</button></div>
+            <button class="botao principal" :disabled="adicionando || anuncio.estoque === 0" @click="comprarAgora">▣ {{ adicionando ? 'Adicionando...' : 'Comprar agora' }}</button>
+            <div class="acoes-secundarias"><button class="botao secundario" :disabled="adicionando || anuncio.estoque === 0" @click="adicionarAoCarrinho">＋ Sacola</button><button class="botao secundario">◇ Fazer oferta</button></div>
             <form class="frete" @submit.prevent="calcularFrete">
               <label for="cep">⌖ Calcular frete e prazo</label>
               <div><input id="cep" v-model="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" @input="formatarCep"><button type="submit">Calcular</button></div>
@@ -97,17 +97,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { anuncios, type Anuncio } from '@/data/anuncios'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { anuncios, buscarAnuncio, type Anuncio } from '@/data/anuncios'
+import { useCartStore } from '@/stores/cart'
+import { useSessionStore } from '@/stores/session'
 
 const route = useRoute()
+const router = useRouter()
+const cart = useCartStore()
+const sessao = useSessionStore()
 
 const favorito = ref(false)
 const fotoSelecionada = ref(1)
 const cep = ref('')
 const erroCep = ref(false)
 const freteCalculado = ref(false)
+const adicionando = ref(false)
 
 const anuncio = computed<Anuncio | undefined>(() => {
   return anuncios.find(item => item.id === Number(route.params.id))
@@ -127,6 +133,17 @@ watch(
     favorito.value = false
   }
 )
+
+onMounted(() => { void buscarAnuncio(Number(route.params.id)).catch(() => undefined) })
+
+async function adicionarAoCarrinho(): Promise<boolean> {
+  if (!sessao.autenticado) { await router.push({ name: 'login', query: { redirect: route.fullPath } }); return false }
+  if (sessao.papel !== 'CLIENTE' || !anuncio.value) return false
+  adicionando.value = true
+  try { await cart.adicionar(anuncio.value.id); return true } finally { adicionando.value = false }
+}
+
+async function comprarAgora(): Promise<void> { if (await adicionarAoCarrinho()) await router.push({ name: 'checkout' }) }
 
 function formatarMoeda(valor: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)

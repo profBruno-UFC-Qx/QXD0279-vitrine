@@ -166,7 +166,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
   pedidosVendedor,
@@ -174,6 +174,8 @@ import {
   subtotalPedido,
   totalPedido,
   type StatusPedidoVendedor,
+  atualizarStatusPedido,
+  buscarPedidoVendedor,
 } from "@/data/vendedor";
 const route = useRoute(),
   modalStatus = ref(false),
@@ -185,10 +187,8 @@ const route = useRoute(),
 const pedido = computed(() =>
   pedidosVendedor.find((p) => p.id === String(route.params.id))
 );
-if (pedido.value) {
-  novoStatus.value = pedido.value.status;
-  rastreio.value = pedido.value.rastreio || "";
-}
+watch(pedido, valor => { if (valor) { novoStatus.value = valor.status; rastreio.value = valor.rastreio || ""; } }, { immediate: true });
+onMounted(() => { void buscarPedidoVendedor(String(route.params.id)).catch(() => undefined); });
 function moeda(v: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -201,11 +201,8 @@ function data(v: string): string {
     timeStyle: "short",
   }).format(new Date(v));
 }
-function salvarStatus(): void {
-  if (pedido.value) {
-    pedido.value.status = novoStatus.value;
-    if (rastreio.value) pedido.value.rastreio = rastreio.value;
-  }
+async function salvarStatus(): Promise<void> {
+  if (pedido.value) await atualizarStatusPedido(pedido.value.id, novoStatus.value, rastreio.value);
   modalStatus.value = false;
   notificar("Status do pedido atualizado.");
 }

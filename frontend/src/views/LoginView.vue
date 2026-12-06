@@ -177,6 +177,7 @@
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
+import { ApiError } from "@/services/api";
 
 const email = ref("");
 const senha = ref("");
@@ -211,16 +212,15 @@ const erroSenha = computed(() => {
   return senha.value ? "" : "Informe sua senha.";
 });
 
-function entrar(): void {
+async function entrar(): Promise<void> {
   formularioEnviado.value = true;
   erroGeral.value = "";
 
   if (erroEmail.value || erroSenha.value) return;
 
   enviando.value = true;
-  window.setTimeout(() => {
-    enviando.value = false;
-    const papel = sessionStore.entrar(email.value);
+  try {
+    const papel = await sessionStore.entrar(email.value, senha.value);
     const redirecionamento =
       typeof route.query.redirect === "string" ? route.query.redirect : "";
     if (redirecionamento.startsWith("/")) router.push(redirecionamento);
@@ -228,7 +228,11 @@ function entrar(): void {
       router.push({ name: "admin-dashboard" });
     else if (papel === "VENDEDOR") router.push({ name: "vendedor-pedidos" });
     else router.push({ name: "home" });
-  }, 800);
+  } catch (erro) {
+    erroGeral.value = erro instanceof ApiError ? erro.message : "Não foi possível entrar.";
+  } finally {
+    enviando.value = false;
+  }
 }
 </script>
 

@@ -34,9 +34,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { pedidosVendedor, rotulosStatusVenda, subtotalPedido, totalPedido, type StatusPedidoVendedor } from '@/data/vendedor'
+import { atualizarStatusPedido, buscarPedidoVendedor, pedidosVendedor, rotulosStatusVenda, subtotalPedido, totalPedido, type StatusPedidoVendedor } from '@/data/vendedor'
 
 const route=useRoute()
 const pedido=computed(()=>pedidosVendedor.find(item=>item.id===String(route.params.id)))
@@ -54,13 +54,14 @@ const quantidadeItens=computed(()=>pedido.value?.itens.reduce((soma,item)=>soma+
 const podeCancelar=computed(()=>pedido.value&&!['ENVIADO','ENTREGUE','CANCELADO'].includes(pedido.value.status))
 const rotuloAcao=computed(()=>({PAGO:'Confirmar pagamento',EM_PREPARACAO:'Iniciar preparação',ENVIADO:'Marcar como enviado',ENTREGUE:'Confirmar entrega'} as Record<string,string>)[proximoStatus.value||'']||'Atualizar status')
 const instrucaoAtual=computed(()=>({NOVO:'Aguarde a confirmação do pagamento ou confirme-o para liberar a separação.',PAGO:'Separe os produtos e inicie a preparação do pacote.',EM_PREPARACAO:'Embale os itens e informe o rastreamento ao despachar.',ENVIADO:'Acompanhe o transporte e confirme quando a entrega for concluída.',ENTREGUE:'Pedido finalizado com sucesso.',CANCELADO:'Nenhuma ação necessária para este pedido.'} as Record<StatusPedidoVendedor,string>)[pedido.value?.status||'NOVO'])
+onMounted(()=>{void buscarPedidoVendedor(String(route.params.id)).catch(()=>undefined)})
 
 function moeda(v:number):string{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v)}
 function dataHora(v:string):string{return new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeStyle:'short'}).format(new Date(v))}
 function classeStatus(v:StatusPedidoVendedor):string{return v.toLowerCase().replace('_','-')}
 function abrirAtualizacao():void{codigoRastreio.value=pedido.value?.rastreio||'';mensagemCliente.value='';modalAberto.value=true}
-function confirmarAtualizacao():void{if(!pedido.value||!proximoStatus.value)return;salvando.value=true;window.setTimeout(()=>{if(pedido.value){pedido.value.status=proximoStatus.value as StatusPedidoVendedor;if(codigoRastreio.value)pedido.value.rastreio=codigoRastreio.value}salvando.value=false;modalAberto.value=false;exibirToast('Status atualizado e cliente notificado.')},650)}
-function cancelarPedido():void{if(pedido.value&&window.confirm('Deseja realmente cancelar este pedido?')){pedido.value.status='CANCELADO';exibirToast('Pedido cancelado.')}}
+async function confirmarAtualizacao():Promise<void>{if(!pedido.value||!proximoStatus.value)return;salvando.value=true;try{await atualizarStatusPedido(pedido.value.id,proximoStatus.value,codigoRastreio.value);modalAberto.value=false;exibirToast('Status atualizado e cliente notificado.')}finally{salvando.value=false}}
+async function cancelarPedido():Promise<void>{if(pedido.value&&window.confirm('Deseja realmente cancelar este pedido?')){await atualizarStatusPedido(pedido.value.id,'CANCELADO');exibirToast('Pedido cancelado.')}}
 function salvarObservacao():void{observacaoSalva.value=true;window.setTimeout(()=>observacaoSalva.value=false,2000)}
 async function copiar():Promise<void>{if(!pedido.value?.rastreio)return;try{await navigator.clipboard.writeText(pedido.value.rastreio)}catch{copiado.value=false}copiado.value=true;window.setTimeout(()=>copiado.value=false,1500)}
 function exibirToast(texto:string):void{toast.value=texto;window.setTimeout(()=>toast.value='',2600)}

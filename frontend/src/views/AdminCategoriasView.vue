@@ -110,7 +110,7 @@
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
-import { categoriasAdmin, type CategoriaAdmin } from "@/data/admin";
+import { categoriasAdmin, excluirCategoriaApi, salvarCategoriaApi, type CategoriaAdmin } from "@/data/admin";
 import { produtosVendedor } from "@/data/vendedor";
 const busca = ref(""),
   status = ref("TODAS"),
@@ -148,25 +148,14 @@ function editar(c: CategoriaAdmin): void {
   Object.assign(form, c);
   modal.value = true;
 }
-function salvar(): void {
-  if (selecionada.value) {
-    const anterior = selecionada.value.nome;
-    Object.assign(selecionada.value, form);
-    produtosVendedor
-      .filter((p) => p.categoria === anterior)
-      .forEach((p) => (p.categoria = form.nome));
-  } else
-    categoriasAdmin.push({
-      id: Math.max(...categoriasAdmin.map((c) => c.id)) + 1,
-      ...form,
-    });
+async function salvar(): Promise<void> {
+  await salvarCategoriaApi(form, selecionada.value?.id);
   modal.value = false;
   notificar("Categoria salva com sucesso.");
 }
-function confirmarExclusao(): void {
+async function confirmarExclusao(): Promise<void> {
   if (excluir.value && totalProdutos(excluir.value.nome) === 0) {
-    const i = categoriasAdmin.findIndex((c) => c.id === excluir.value?.id);
-    if (i >= 0) categoriasAdmin.splice(i, 1);
+    await excluirCategoriaApi(excluir.value.id);
   }
   excluir.value = null;
   notificar("Categoria excluída.");

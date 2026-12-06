@@ -155,8 +155,8 @@ function abrirCarrinho(): void {
   emit("abrir-carrinho");
   menuAberto.value = false;
 }
-function sair(): void {
-  sessao.sair();
+async function sair(): Promise<void> {
+  await sessao.sair();
   menuAberto.value = false;
   router.push({ name: "home" });
 }

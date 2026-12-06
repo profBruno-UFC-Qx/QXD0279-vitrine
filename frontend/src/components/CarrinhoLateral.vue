@@ -273,32 +273,30 @@ function finalizarCompra(): void {
   router.push({ name: "checkout" });
 }
 
-function alterarQuantidade(id: number, alteracao: number): void {
-  cartStore.alterarQuantidade(id, alteracao);
+async function alterarQuantidade(id: number, alteracao: number): Promise<void> {
+  try { await cartStore.alterarQuantidade(id, alteracao); } catch { erroCarregamento.value = true; }
 }
 
-function removerItem(id: number): void {
+async function removerItem(id: number): Promise<void> {
   if (temporizadorRemocao) window.clearTimeout(temporizadorRemocao);
-  itemRemovido.value = cartStore.removerItem(id);
+  try { itemRemovido.value = await cartStore.removerItem(id); } catch { erroCarregamento.value = true; return; }
   if (!itemRemovido.value) return;
   temporizadorRemocao = window.setTimeout(() => {
     itemRemovido.value = null;
   }, 5000);
 }
 
-function desfazerRemocao(): void {
+async function desfazerRemocao(): Promise<void> {
   if (!itemRemovido.value) return;
-  cartStore.restaurarItem(itemRemovido.value.item, itemRemovido.value.indice);
+  await cartStore.restaurarItem(itemRemovido.value.item);
   itemRemovido.value = null;
   if (temporizadorRemocao) window.clearTimeout(temporizadorRemocao);
 }
 
-function tentarNovamente(): void {
+async function tentarNovamente(): Promise<void> {
   erroCarregamento.value = false;
   carregando.value = true;
-  window.setTimeout(() => {
-    carregando.value = false;
-  }, 700);
+  try { await cartStore.carregar(); } catch { erroCarregamento.value = true; } finally { carregando.value = false; }
 }
 
 function formatarMoeda(valor: number): string {

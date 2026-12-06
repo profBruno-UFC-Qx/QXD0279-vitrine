@@ -1,6 +1,6 @@
 <template>
   <main class="pagina-vendedor">
-    <header class="cabecalho"><div><span class="sobrelinha">Catálogo</span><h1>Meus produtos</h1><p>Consulte os anúncios vinculados à sua loja e acompanhe o desempenho.</p></div><button class="botao primario" @click="abrirNovo">+ Cadastrar produto</button></header>
+    <header class="cabecalho"><div><span class="sobrelinha">Catálogo</span><h1>Meus produtos</h1><p>Consulte os produtos vinculados à sua loja e atualize o estoque.</p></div></header>
 
     <section class="resumo"><article><small>Produtos cadastrados</small><strong>{{ produtosVendedor.length }}</strong></article><article><small>Anúncios ativos</small><strong>{{ ativos }}</strong></article><article><small>Sem estoque</small><strong>{{ semEstoque }}</strong></article><article><small>Unidades vendidas</small><strong>{{ vendas }}</strong></article></section>
 
@@ -8,8 +8,8 @@
 
     <section v-if="filtrados.length" class="grade-produtos">
       <article v-for="produto in filtrados" :key="produto.id" class="produto-card">
-        <div class="imagem" :class="`tema-${produto.tema}`"><span>{{ produto.categoria }}</span><button aria-label="Mais opções" @click="alternarMenu(produto.id)">•••</button><div v-if="menuAberto===produto.id" class="menu"><button @click="editar(produto)">Editar produto</button><button @click="alternarStatus(produto)">{{ produto.status==='ATIVO'?'Pausar anúncio':'Ativar anúncio' }}</button></div><b v-if="produto.estoque===0" class="badge-imagem">Sem estoque</b></div>
-        <div class="corpo"><div class="linha-status"><span class="status" :class="produto.status.toLowerCase()">{{ produto.status==='ATIVO'?'Ativo':'Pausado' }}</span><small>Produto #{{ produto.id }}</small></div><h2>{{ produto.nome }}</h2><p>{{ produto.categoria }} · Tam. {{ produto.tamanho }}</p><div class="preco"><strong>{{ moeda(produto.preco) }}</strong><span>{{ produto.estoque }} em estoque</span></div><div class="desempenho"><span><b>{{ produto.vendas }}</b> vendas</span><span><b>{{ moeda(produto.vendas*produto.preco) }}</b> faturados</span></div><div class="acoes"><button @click="editar(produto)">Editar</button><RouterLink :to="{name:'vendedor-estoque',query:{produto:produto.id}}">Atualizar estoque</RouterLink></div></div>
+        <div class="imagem" :class="`tema-${produto.tema}`"><span>{{ produto.categoria }}</span><b v-if="produto.estoque===0" class="badge-imagem">Sem estoque</b></div>
+        <div class="corpo"><div class="linha-status"><span class="status" :class="produto.status.toLowerCase()">{{ produto.status==='ATIVO'?'Ativo':'Pausado' }}</span><small>Produto #{{ produto.id }}</small></div><h2>{{ produto.nome }}</h2><p>{{ produto.categoria }} · Tam. {{ produto.tamanho }}</p><div class="preco"><strong>{{ moeda(produto.preco) }}</strong><span>{{ produto.estoque }} em estoque</span></div><div class="desempenho"><span><b>{{ produto.vendas }}</b> vendas</span><span><b>{{ moeda(produto.vendas*produto.preco) }}</b> faturados</span></div><div class="acoes"><RouterLink :to="{name:'vendedor-estoque',query:{produto:produto.id}}">Atualizar estoque</RouterLink></div></div>
       </article>
     </section>
     <section v-else class="vazio"><h2>Nenhum produto encontrado</h2><p>Altere os filtros ou cadastre um novo item.</p></section>
@@ -23,16 +23,12 @@
 import { computed, reactive, ref } from 'vue'
 import { produtosVendedor, type ProdutoVendedor } from '@/data/vendedor'
 
-const busca=ref(''),categoria=ref('TODAS'),situacao=ref('TODAS'),menuAberto=ref<number|null>(null),modalAberto=ref(false),produtoEditado=ref<ProdutoVendedor|null>(null),toast=ref('')
+const busca=ref(''),categoria=ref('TODAS'),situacao=ref('TODAS'),modalAberto=ref(false),produtoEditado=ref<ProdutoVendedor|null>(null),toast=ref('')
 const form=reactive({nome:'',categoria:'',tamanho:'',preco:0,estoque:0})
 const categorias=computed(()=>Array.from(new Set(produtosVendedor.map(p=>p.categoria))).sort())
 const ativos=computed(()=>produtosVendedor.filter(p=>p.status==='ATIVO').length),semEstoque=computed(()=>produtosVendedor.filter(p=>p.estoque===0).length),vendas=computed(()=>produtosVendedor.reduce((s,p)=>s+p.vendas,0))
 const filtrados=computed(()=>produtosVendedor.filter(p=>{const termo=busca.value.toLowerCase();const buscaOk=!termo||`${p.nome} ${p.categoria}`.toLowerCase().includes(termo);const catOk=categoria.value==='TODAS'||p.categoria===categoria.value;const sitOk=situacao.value==='TODAS'||(situacao.value==='SEM_ESTOQUE'?p.estoque===0:p.status===situacao.value);return buscaOk&&catOk&&sitOk}))
 function moeda(v:number):string{return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v)}
-function alternarMenu(id:number):void{menuAberto.value=menuAberto.value===id?null:id}
-function alternarStatus(p:ProdutoVendedor):void{p.status=p.status==='ATIVO'?'PAUSADO':'ATIVO';menuAberto.value=null;notificar(`Anúncio ${p.status==='ATIVO'?'ativado':'pausado'} com sucesso.`)}
-function abrirNovo():void{produtoEditado.value=null;Object.assign(form,{nome:'',categoria:'',tamanho:'',preco:0,estoque:0});modalAberto.value=true}
-function editar(p:ProdutoVendedor):void{produtoEditado.value=p;Object.assign(form,{nome:p.nome,categoria:p.categoria,tamanho:p.tamanho,preco:p.preco,estoque:p.estoque});menuAberto.value=null;modalAberto.value=true}
 function fecharModal():void{modalAberto.value=false}
 function salvarProduto():void{if(produtoEditado.value)Object.assign(produtoEditado.value,form);else produtosVendedor.unshift({id:Math.max(...produtosVendedor.map(p=>p.id))+1,...form,estoqueMinimo:2,vendas:0,status:'ATIVO',tema:2});modalAberto.value=false;notificar(produtoEditado.value?'Produto atualizado com sucesso.':'Produto cadastrado com sucesso.')}
 function notificar(t:string):void{toast.value=t;window.setTimeout(()=>toast.value='',2300)}

@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { produtosVendedor, type ProdutoVendedor } from '@/data/vendedor'
+import { atualizarEstoqueProduto, produtosVendedor, type ProdutoVendedor } from '@/data/vendedor'
 
 interface Alteracao{estoque:number;minimo:number}
 const route=useRoute(),busca=ref(''),filtro=ref('TODOS'),ordem=ref('CRITICO'),salvando=ref(false),toast=ref('')
@@ -35,7 +35,7 @@ function zerar(p:ProdutoVendedor):void{garantir(p).estoque=0;limparSeIgual(p)}
 function desfazer(p:ProdutoVendedor):void{delete rascunhos[p.id]}
 function foiAlterado(p:ProdutoVendedor):boolean{return Boolean(rascunhos[p.id])}
 function situacao(p:ProdutoVendedor):{rotulo:string;classe:string}{const q=quantidadeTemporaria(p),m=minimoTemporario(p);return q===0?{rotulo:'Sem estoque',classe:'zerado'}:q<=m?{rotulo:'Estoque baixo',classe:'baixo'}:{rotulo:'Saudável',classe:'saudavel'}}
-function salvarTudo():void{salvando.value=true;window.setTimeout(()=>{Object.entries(rascunhos).forEach(([id,a])=>{const p=produtosVendedor.find(item=>item.id===Number(id));if(p){p.estoque=a.estoque;p.estoqueMinimo=a.minimo;p.status=a.estoque===0?'PAUSADO':p.status}});Object.keys(rascunhos).forEach(id=>delete rascunhos[Number(id)]);salvando.value=false;notificar('Estoque atualizado com sucesso.')},650)}
+async function salvarTudo():Promise<void>{salvando.value=true;try{await Promise.all(Object.entries(rascunhos).map(([id,a])=>atualizarEstoqueProduto(Number(id),a.estoque,a.minimo)));Object.keys(rascunhos).forEach(id=>delete rascunhos[Number(id)]);notificar('Estoque atualizado com sucesso.')}finally{salvando.value=false}}
 function mostrarCriticos():void{filtro.value='BAIXO';busca.value='';ordem.value='CRITICO'}
 function limpar():void{filtro.value='TODOS';busca.value='';ordem.value='CRITICO'}
 function notificar(t:string):void{toast.value=t;window.setTimeout(()=>toast.value='',2500)}

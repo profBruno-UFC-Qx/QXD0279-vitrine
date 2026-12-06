@@ -113,7 +113,7 @@
 </template>
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
-import { produtosVendedor, type ProdutoVendedor } from "@/data/vendedor";
+import { atualizarEstoqueProduto, produtosVendedor, type ProdutoVendedor } from "@/data/vendedor";
 interface R {
   estoque: number;
   minimo: number;
@@ -190,22 +190,14 @@ function situacao(p: ProdutoVendedor) {
     ? { rotulo: "Estoque baixo", classe: "baixo" }
     : { rotulo: "Saudável", classe: "saudavel" };
 }
-function salvar(): void {
+async function salvar(): Promise<void> {
   salvando.value = true;
-  window.setTimeout(() => {
-    Object.entries(rascunhos).forEach(([id, r]) => {
-      const p = produtosVendedor.find((x) => x.id === Number(id));
-      if (p) {
-        p.estoque = r.estoque;
-        p.estoqueMinimo = r.minimo;
-        if (!r.estoque) p.status = "PAUSADO";
-      }
-    });
+  try {
+    await Promise.all(Object.entries(rascunhos).map(([id, r]) => atualizarEstoqueProduto(Number(id), r.estoque, r.minimo)));
     Object.keys(rascunhos).forEach((id) => delete rascunhos[Number(id)]);
-    salvando.value = false;
     toast.value = "Estoque geral atualizado.";
     window.setTimeout(() => (toast.value = ""), 2300);
-  }, 600);
+  } finally { salvando.value = false; }
 }
 </script>
 <style scoped>

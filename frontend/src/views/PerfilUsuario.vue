@@ -348,6 +348,8 @@ import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
 import type { PapelUsuario, UsuarioAutenticado } from "@/types";
+import type { RespostaApi, UsuarioApi } from "@/types";
+import { api, ApiError } from "@/services/api";
 
 type TipoMensagem = "sucesso" | "erro";
 type UsuarioPerfil = Pick<UsuarioAutenticado, "nome" | "email" | "papel">;
@@ -525,21 +527,19 @@ function cancelarEdicao(): void {
   formularioPerfilEnviado.value = false;
 }
 
-function salvarPerfil(): void {
+async function salvarPerfil(): Promise<void> {
   formularioPerfilEnviado.value = true;
   if (erroNome.value || erroEmail.value) return;
   salvandoPerfil.value = true;
-  window.setTimeout(() => {
-    usuario.value = {
-      ...usuario.value,
-      nome: nomeEdicao.value,
-      email: emailEdicao.value,
-    };
-    sessionStore.atualizarPerfil(nomeEdicao.value, emailEdicao.value);
+  try {
+    const resposta = await api.patch<RespostaApi<UsuarioApi>>("/users/me", { name: nomeEdicao.value, email: emailEdicao.value });
+    usuario.value = { ...usuario.value, nome: resposta.data.name, email: resposta.data.email };
+    sessionStore.atualizarPerfil(resposta.data.name, resposta.data.email);
     salvandoPerfil.value = false;
     editandoPerfil.value = false;
     exibirMensagem("Perfil atualizado com sucesso.", "sucesso");
-  }, 700);
+  } catch (erro) { exibirMensagem(erro instanceof ApiError ? erro.message : "Não foi possível atualizar o perfil.", "erro"); }
+  finally { salvandoPerfil.value = false; }
 }
 
 function abrirModalSenha(): void {
@@ -557,15 +557,16 @@ function fecharModalSenha(): void {
   if (!atualizandoSenha.value) modalSenhaAberto.value = false;
 }
 
-function atualizarSenha(): void {
+async function atualizarSenha(): Promise<void> {
   formularioSenhaEnviado.value = true;
   if (erroNovaSenha.value) return;
   atualizandoSenha.value = true;
-  window.setTimeout(() => {
-    atualizandoSenha.value = false;
+  try {
+    await api.patch("/users/me/password", { currentPassword: senhaAtual.value, newPassword: novaSenha.value });
     modalSenhaAberto.value = false;
     exibirMensagem("Senha atualizada com sucesso.", "sucesso");
-  }, 700);
+  } catch (erro) { exibirMensagem(erro instanceof ApiError ? erro.message : "Não foi possível atualizar a senha.", "erro"); }
+  finally { atualizandoSenha.value = false; }
 }
 
 function exibirMensagem(texto: string, tipo: TipoMensagem): void {
@@ -573,8 +574,8 @@ function exibirMensagem(texto: string, tipo: TipoMensagem): void {
   tipoMensagem.value = tipo;
 }
 
-function sair(): void {
-  sessionStore.sair();
+async function sair(): Promise<void> {
+  await sessionStore.sair();
   router.push({ name: "login" });
 }
 
