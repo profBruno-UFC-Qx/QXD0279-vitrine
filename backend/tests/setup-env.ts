@@ -1,0 +1,6 @@
+process.env.NODE_ENV = 'test'
+process.env.DATABASE_PATH = ':memory:'
+process.env.JWT_SECRET = 'segredo-exclusivo-dos-testes-com-mais-de-32-caracteres'
+process.env.JWT_EXPIRES_IN = '3600'
+process.env.FRONTEND_URL = 'http://localhost:4173'
+process.env.PORT = '3001'

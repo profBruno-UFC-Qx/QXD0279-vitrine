@@ -1,0 +1,16 @@
+import { OrderStatus } from '../../entities/Order'
+import { UserRole } from '../../entities/User'
+import { ConflictError, ForbiddenError, NotFoundError } from '../../shared/errors'
+import { pageMeta } from '../../shared/dto'
+import { CartRepository } from '../cart/cart.repository'
+import { ProductsRepository } from '../products/products.repository'
+import { OrdersRepository, type OrderFilters } from './orders.repository'
+
+export class OrdersService {
+  constructor(private repo = new OrdersRepository(), private carts = new CartRepository(), private products = new ProductsRepository()) {}
+  async list(filters: OrderFilters) { const [data, total] = await this.repo.list(filters); return { data, meta: pageMeta(filters.page, filters.limit, total) } }
+  async get(id: number, actor: { id: number; role: UserRole }) { const order = await this.repo.findById(id); if (!order) throw new NotFoundError('Pedido não encontrado'); const allowed = actor.role === UserRole.ADMINISTRADOR || order.customerId === actor.id || (actor.role === UserRole.VENDEDOR && order.items.some(i => i.product.sellerId === actor.id)); if (!allowed) throw new ForbiddenError(); return order }
+  async checkout(customerId: number, input: { paymentMethod: string; shipping: number; discount: number; address: string }) { const cart = await this.carts.getByUser(customerId); if (!cart || !cart.items.length) throw new ConflictError('Carrinho vazio'); const products = await this.products.findMany(cart.items.map(item => item.productId)); const items = cart.items.map(item => { const product = products.find(p => p.id === item.productId); if (!product) throw new NotFoundError('Produto não encontrado'); if (product.stock < item.quantity) throw new ConflictError(`Estoque insuficiente para ${product.name}`); return { product, quantity: item.quantity } }); return this.repo.checkout({ customerId, ...input, items, cartId: cart.id }) }
+  async updateStatus(id: number, status: OrderStatus, trackingCode: string | null | undefined, actor: { id: number; role: UserRole }) { const order = await this.get(id, actor); if (actor.role === UserRole.VENDEDOR && !order.items.some(i => i.product.sellerId === actor.id)) throw new ForbiddenError(); const flow: Partial<Record<OrderStatus, OrderStatus[]>> = { [OrderStatus.NOVO]: [OrderStatus.PAGO, OrderStatus.CANCELADO], [OrderStatus.PAGO]: [OrderStatus.EM_PREPARACAO, OrderStatus.CANCELADO], [OrderStatus.EM_PREPARACAO]: [OrderStatus.ENVIADO, OrderStatus.CANCELADO], [OrderStatus.ENVIADO]: [OrderStatus.ENTREGUE] }; if (actor.role !== UserRole.ADMINISTRADOR && !flow[order.status]?.includes(status)) throw new ConflictError('Transição de status inválida'); if (status === OrderStatus.ENVIADO && !trackingCode) throw new ConflictError('Informe o código de rastreamento'); order.status = status; if (trackingCode !== undefined) order.trackingCode = trackingCode; return this.repo.save(order) }
+  async cancel(id: number, customerId: number) { const order = await this.get(id, { id: customerId, role: UserRole.CLIENTE }); if (![OrderStatus.NOVO, OrderStatus.PAGO].includes(order.status)) throw new ConflictError('Pedido não pode mais ser cancelado'); order.status = OrderStatus.CANCELADO; return this.repo.save(order) }
+}
