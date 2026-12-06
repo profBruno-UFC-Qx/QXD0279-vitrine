@@ -6,7 +6,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <line x1="16.65" y1="16.65" x2="21" y2="21" /></svg
-        ><input v-model="search" type="search" placeholder="Buscar roupas..." />
+        ><input v-model.trim="catalogo.busca" type="search" placeholder="Buscar roupas..." aria-label="Buscar produtos" />
       </div>
       <div v-else class="contexto-painel">
         <span>/</span><strong>{{ contextoAtual }}</strong>
@@ -119,12 +119,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
+import { useCatalogStore } from "@/stores/catalog";
 defineProps<{ quantidadeCarrinho: number }>();
 const sessao = useSessionStore();
+const catalogo = useCatalogStore();
 const emit = defineEmits(["abrir-carrinho"]),
   route = useRoute(),
   router = useRouter(),
-  search = ref(""),
   menuAberto = ref(false),
   menuRef = ref<HTMLElement | null>(null);
 const emPainel = computed(
