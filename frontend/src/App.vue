@@ -14,14 +14,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import AppNavbar from "./components/AppNavbar.vue";
 import FooterBar from "./components/FooterBar.vue";
 import CarrinhoLateral from "./components/CarrinhoLateral.vue";
 import { useCartStore } from "./stores/cart";
 import { useSessionStore } from "./stores/session";
-import { carregarAnuncios } from "./data/anuncios";
 import { carregarPedidos } from "./data/pedidos";
 import { carregarCategorias, carregarUsuarios } from "./data/admin";
 import { carregarPedidosVendedor, carregarProdutosVendedor } from "./data/vendedor";
@@ -53,7 +52,6 @@ async function carregarDadosDoPapel(): Promise<void> {
 }
 
 watch(() => sessionStore.papel, () => { void carregarDadosDoPapel(); }, { immediate: true });
-onMounted(() => { void carregarAnuncios().catch(erro => console.error("Falha ao carregar catálogo", erro)); });
 </script>
 
 <style>

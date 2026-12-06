@@ -6,6 +6,6 @@ export const createProductSchema = z.object({ name: z.string().trim().min(2).max
 export const replaceProductSchema = createProductSchema
 export const updateProductSchema = createProductSchema.partial().refine(v => Object.keys(v).length > 0, 'Informe pelo menos um campo')
 export const updateStockSchema = z.object({ stock: z.coerce.number().int().min(0), minimumStock: z.coerce.number().int().min(0).optional() })
-export const productsQuerySchema = paginationSchema.extend({ search: z.string().trim().optional(), categoryId: z.coerce.number().int().positive().optional(), status: z.nativeEnum(ProductStatus).optional(), sellerId: z.coerce.number().int().positive().optional(), sort: z.enum(['name', 'price', 'createdAt']).default('createdAt'), order: z.enum(['ASC', 'DESC', 'asc', 'desc']).transform(v => v.toUpperCase() as 'ASC' | 'DESC').default('DESC') })
+export const productsQuerySchema = paginationSchema.extend({ search: z.string().trim().optional(), categoryId: z.coerce.number().int().positive().optional(), size: z.string().trim().min(1).max(30).optional(), status: z.nativeEnum(ProductStatus).optional(), sellerId: z.coerce.number().int().positive().optional(), sort: z.enum(['name', 'price', 'createdAt', 'stock']).default('createdAt'), order: z.enum(['ASC', 'DESC', 'asc', 'desc']).transform(v => v.toUpperCase() as 'ASC' | 'DESC').default('DESC') })
 export type ProductInput = z.infer<typeof createProductSchema>
 export type UpdateProductInput = z.infer<typeof updateProductSchema>

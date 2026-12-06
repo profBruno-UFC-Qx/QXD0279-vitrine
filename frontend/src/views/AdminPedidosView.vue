@@ -6,9 +6,6 @@
         <h1>Pedidos</h1>
         <p>Visualize e gerencie todas as compras realizadas na plataforma.</p>
       </div>
-      <button class="botao secundario" @click="exportar">
-        {{ exportando ? "Gerando..." : "Exportar relatório" }}
-      </button>
     </header>
     <section class="metricas">
       <article>
@@ -78,7 +75,6 @@
         </article>
       </div>
     </section>
-    <div v-if="toast" class="toast">✓ {{ toast }}</div>
   </main>
 </template>
 <script setup lang="ts">
@@ -91,9 +87,7 @@ import {
 } from "@/data/vendedor";
 const busca = ref(""),
   status = ref<StatusPedidoVendedor | "TODOS">("TODOS"),
-  ordem = ref("RECENTES"),
-  exportando = ref(false),
-  toast = ref("");
+  ordem = ref("RECENTES");
 const filtrados = computed(() =>
   pedidosVendedor
     .filter(
@@ -151,14 +145,6 @@ function limpar(): void {
   status.value = "TODOS";
   ordem.value = "RECENTES";
 }
-function exportar(): void {
-  exportando.value = true;
-  window.setTimeout(() => {
-    exportando.value = false;
-    toast.value = "Relatório preparado.";
-    window.setTimeout(() => (toast.value = ""), 2000);
-  }, 600);
-}
 </script>
 <style scoped>
 * {
@@ -195,15 +181,6 @@ function exportar(): void {
 .cabecalho p {
   margin: 0;
   color: var(--s);
-}
-.botao {
-  padding: 10px 15px;
-  border-radius: 8px;
-  font-weight: 800;
-}
-.secundario {
-  border: 1px solid var(--b);
-  background: #fff;
 }
 .metricas {
   display: grid;
@@ -354,15 +331,6 @@ function exportar(): void {
   color: var(--p);
   font-weight: 800;
   text-decoration: none;
-}
-.toast {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  padding: 13px 17px;
-  border-radius: 8px;
-  background: #166534;
-  color: #fff;
 }
 @media (max-width: 900px) {
   .tabela {

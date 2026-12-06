@@ -51,7 +51,7 @@
           </div>
         </div>
         <button
-          v-if="!editandoPerfil"
+          v-if="!editandoPerfil && papelAtual !== 'ADMINISTRADOR'"
           class="botao secundario"
           type="button"
           @click="abrirEdicao"
@@ -190,16 +190,16 @@
       >
         <button
           v-for="(atalho, indice) in atalhosAtuais"
-          :key="atalho"
+          :key="atalho.destino"
           :class="
             papelAtual === 'ADMINISTRADOR'
               ? 'atalho'
               : ['botao', indice === 0 ? 'primario' : 'secundario']
           "
           type="button"
-          @click="executarAtalho(atalho)"
+          @click="executarAtalho(atalho.destino)"
         >
-          <span>{{ atalho }}</span
+          <span>{{ atalho.rotulo }}</span
           ><b v-if="papelAtual === 'ADMINISTRADOR'" aria-hidden="true">›</b>
         </button>
       </div>
@@ -349,6 +349,8 @@ import { useRouter } from "vue-router";
 import { useSessionStore } from "@/stores/session";
 import { useCartStore } from "@/stores/cart";
 import { pedidos } from "@/data/pedidos";
+import { categoriasAdmin, usuariosAdmin } from "@/data/admin";
+import { pedidosVendedor, produtosVendedor } from "@/data/vendedor";
 import type { PapelUsuario, UsuarioAutenticado } from "@/types";
 import type { RespostaApi, UsuarioApi } from "@/types";
 import { api, ApiError } from "@/services/api";
@@ -359,6 +361,11 @@ type UsuarioPerfil = Pick<UsuarioAutenticado, "nome" | "email" | "papel">;
 interface Metrica {
   valor: string;
   rotulo: string;
+}
+
+interface AtalhoPerfil {
+  rotulo: string;
+  destino: string;
 }
 
 const rotulosPapel: Record<PapelUsuario, string> = {
@@ -445,24 +452,34 @@ const metricasAtuais = computed<Metrica[]>(
         { valor: "3", rotulo: "Produtos com estoque baixo" },
       ],
       ADMINISTRADOR: [
-        { valor: "128", rotulo: "Usuários" },
-        { valor: "64", rotulo: "Produtos" },
-        { valor: "7", rotulo: "Pedidos pendentes" },
-        { valor: "12", rotulo: "Categorias" },
+        { valor: String(usuariosAdmin.length), rotulo: "Usuários" },
+        { valor: String(produtosVendedor.length), rotulo: "Produtos" },
+        {
+          valor: String(
+            pedidosVendedor.filter((pedido) =>
+              ["NOVO", "PAGO", "EM_PREPARACAO"].includes(pedido.status)
+            ).length
+          ),
+          rotulo: "Pedidos pendentes",
+        },
+        { valor: String(categoriasAdmin.length), rotulo: "Categorias" },
       ],
     }[papelAtual.value])
 );
 
-const atalhosAtuais = computed(
+const atalhosAtuais = computed<AtalhoPerfil[]>(
   () =>
     ({
-      CLIENTE: ["Ver meus pedidos"],
-      VENDEDOR: ["Ver pedidos", "Gerenciar estoque"],
+      CLIENTE: [{ rotulo: "Ver meus pedidos", destino: "meus-pedidos" }],
+      VENDEDOR: [
+        { rotulo: "Ver pedidos", destino: "vendedor-pedidos" },
+        { rotulo: "Gerenciar estoque", destino: "vendedor-estoque" },
+      ],
       ADMINISTRADOR: [
-        "Gerenciar usuários",
-        "Gerenciar produtos",
-        "Gerenciar categorias",
-        "Gerenciar pedidos",
+        { rotulo: "Gerenciar usuários", destino: "admin-usuarios" },
+        { rotulo: "Gerenciar produtos", destino: "admin-produtos" },
+        { rotulo: "Gerenciar categorias", destino: "admin-categorias" },
+        { rotulo: "Gerenciar pedidos", destino: "admin-pedidos" },
       ],
     }[papelAtual.value])
 );
@@ -582,18 +599,8 @@ async function sair(): Promise<void> {
   router.push({ name: "login" });
 }
 
-function executarAtalho(atalho: string): void {
-  const destinos: Record<string, string> = {
-    "Ver meus pedidos": "meus-pedidos",
-    "Ver pedidos": "vendedor-pedidos",
-    "Gerenciar estoque": "vendedor-estoque",
-    "Gerenciar usuários": "admin-usuarios",
-    "Gerenciar produtos": "admin-produtos",
-    "Gerenciar categorias": "admin-categorias",
-    "Gerenciar pedidos": "admin-pedidos",
-  };
-  const destino = destinos[atalho];
-  if (destino) router.push({ name: destino });
+function executarAtalho(destino: string): void {
+  router.push({ name: destino });
 }
 </script>
 

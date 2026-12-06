@@ -127,12 +127,17 @@ describe('API Vitrine', () => {
     await Promise.all([
       createProduct(seller.id, category.id, { name: 'Jaqueta Azul' }),
       createProduct(seller.id, category.id, { name: 'Jaqueta Preta' }),
-      createProduct(seller.id, category.id, { name: 'Camisa Branca' })
+      createProduct(seller.id, category.id, { name: 'Camisa Branca', size: 'G' })
     ])
     const response = await request(app).get('/api/v1/products?page=1&limit=2&search=Jaqueta&sort=name&order=asc')
     expect(response.status).toBe(200)
     expect(response.body.data).toHaveLength(2)
     expect(response.body.meta).toEqual({ page: 1, limit: 2, total: 2, totalPages: 1 })
+
+    const filteredBySize = await request(app).get('/api/v1/products?page=1&limit=8&size=G')
+    expect(filteredBySize.status).toBe(200)
+    expect(filteredBySize.body.data).toHaveLength(1)
+    expect(filteredBySize.body.data[0].name).toBe('Camisa Branca')
   })
 
   it('aplica papéis e propriedade nos recursos protegidos', async () => {
